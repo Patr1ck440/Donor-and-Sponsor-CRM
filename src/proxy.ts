@@ -13,5 +13,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!login|api/auth|api/webhooks|_next|favicon.ico).*)"],
+  matcher: [
+    "/((?!login|api/auth|api/webhooks|_next|favicon.ico|Documentatie-Flows-Comunicare\\.pdf$).*)",
+  ],
 };

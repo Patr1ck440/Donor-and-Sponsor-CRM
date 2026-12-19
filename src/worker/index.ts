@@ -8,6 +8,11 @@ import { syncBnrRates } from "@/lib/exchange-rates";
 import { runDailyReminderRules } from "@/modules/crm/reminders";
 import { registerAiJobs } from "@/modules/ai/jobs";
 import { allSubscribers } from "@/modules/subscribers";
+import {
+  processFlowRun,
+  startFlow,
+  sendQueuedMessage,
+} from "@/modules/flows/engine";
 
 async function main() {
   const boss = await getBoss();
@@ -23,6 +28,44 @@ async function main() {
     });
     console.log(`[worker] ${s.event} → ${s.queue}`);
   }
+
+  await boss.createQueue("flows.process-run");
+  await boss.work("flows.process-run", async (jobs) => {
+    for (const job of jobs) await processFlowRun((job.data as { runId: string }).runId);
+  });
+
+  await boss.createQueue("flows.send-message");
+  await boss.work("flows.send-message", async (jobs) => {
+    for (const job of jobs) await sendQueuedMessage((job.data as { messageId: string }).messageId);
+  });
+
+  await boss.createQueue("flows.impact-30-days");
+  await boss.work("flows.impact-30-days", async (jobs) => {
+    for (const job of jobs) {
+      const data = job.data as {
+        supporterId: string;
+        donationId: string;
+      };
+      await startFlow(
+        { kind: "impact", supporterId: data.supporterId, donationId: data.donationId },
+        "manual",
+      );
+    }
+  });
+
+  await boss.createQueue("flows.reactivation-180-days");
+  await boss.work("flows.reactivation-180-days", async (jobs) => {
+    for (const job of jobs) {
+      const data = job.data as {
+        supporterId: string;
+        donationId: string;
+      };
+      await startFlow(
+        { kind: "reactivation", supporterId: data.supporterId, donationId: data.donationId },
+        "supporter.inactive",
+      );
+    }
+  });
 
   // Curs BNR: zilnic în zilele lucrătoare, după publicare (~13:00).
   await boss.createQueue("system.bnr-sync");
