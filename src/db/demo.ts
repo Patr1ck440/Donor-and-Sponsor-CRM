@@ -700,7 +700,7 @@ async function enableDemoFlows(supporterIds: string[]) {
 
   const subject = "Mulțumim pentru donația ta, {{prenume}}!";
   const body =
-    "Bună, {{prenume}}!\n\nÎți mulțumim din suflet pentru donația de {{suma}} {{moneda}} din {{data_donatiei}} pentru {{proiect}}.\n\nDatorită ție, pacienții noștri și familiile lor primesc îngrijire și alinare când au cea mai mare nevoie.\n\nCu recunoștință,\nEchipa Hospice";
+    "Bună, {{prenume}}!\n\nÎți mulțumim din suflet pentru donația de {{suma}} {{moneda}}, primită pe {{data_donatiei}}.\n\nDatorită ție, pacienții noștri și familiile lor primesc îngrijire și alinare când au cea mai mare nevoie.\n\nCu recunoștință,\nEchipa Hospice";
   let thankYou = await db.query.flow.findFirst({ where: eq(flow.name, "Mulțumire donație nouă") });
   if (!thankYou) {
     const [created] = await db

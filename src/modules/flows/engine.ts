@@ -50,9 +50,11 @@ export async function supporterContext(supporterId: string, donationId?: string)
   const values: Record<string, string> = {
     prenume: firstName,
     nume: person.displayName,
-    suma: latestDonation?.amount ?? "",
+    suma: latestDonation ? formatAmount(latestDonation.amount) : "",
     moneda: latestDonation?.currency ?? "RON",
-    data_donatiei: latestDonation?.receivedOn ?? "",
+    data_donatiei: latestDonation?.receivedOn
+      ? latestDonation.receivedOn.split("-").reverse().join(".")
+      : "",
     proiect: latestDonation?.project ?? "",
   };
   return { person, latestDonation, values };
@@ -403,4 +405,14 @@ export async function sendFlowTest(flowId: string, supporterId: string) {
   const sent = await db.query.message.findFirst({ where: eq(message.id, queued.id) });
   if (sent?.status === "failed") throw new Error(sent.error ?? "Trimiterea a eșuat");
   return { recipient, subject: queued.subject, body: queued.body };
+}
+
+/** 250.00 → „250”, 1234.5 → „1.234,50” (format românesc, fără zecimale inutile). */
+function formatAmount(value: string | number) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return String(value);
+  return new Intl.NumberFormat("ro-RO", {
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(n);
 }
