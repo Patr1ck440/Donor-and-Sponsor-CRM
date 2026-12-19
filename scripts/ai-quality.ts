@@ -32,7 +32,7 @@ interface QualityExample {
 }
 
 const SRC_DONOR =
-  "Dragă Maria Popescu, donația ta de 500 RON din 12.03.2026 sprijină 3 copii din programul Copiii Acasă.";
+  "Dragă Maria Popescu, donația ta de 500 RON din 12.03.2025 sprijină 3 copii din programul Copiii Acasă.";
 const SRC_NOTE_LONG =
   "Am discutat telefonic cu Maria Popescu despre programul de îngrijire paliativă. A spus că vrea să continue donația lunară de 300 RON și în 2027. A întrebat dacă poate vizita centrul în ianuarie și dacă are nevoie de voluntari la evenimentul din martie.";
 const SRC_BOARD =
