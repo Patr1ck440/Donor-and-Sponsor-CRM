@@ -16,5 +16,6 @@ COPY --from=build /app/messages ./messages
 COPY --from=build /app/drizzle ./drizzle
 COPY --from=build /app/dist ./dist
 EXPOSE 3000
-# Aplică migrările, apoi pornește aplicația. Worker-ul folosește aceeași imagine cu `node dist/worker.mjs`.
-CMD ["sh", "-c", "node dist/migrate.mjs && npx next start -p 3000"]
+# Aplică migrările, seed-ul inițial (idempotent), apoi pornește aplicația.
+# Worker-ul folosește aceeași imagine cu `node dist/worker.mjs`.
+CMD ["sh", "-c", "node dist/migrate.mjs && node dist/seed.mjs && npx next start -p 3000"]

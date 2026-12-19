@@ -1,384 +1,512 @@
 /**
- * Date demo pentru verificarea părții 3 (obiective, rapoarte, AI): susținători în toate
- * cele 4 categorii, donații în 2025 și 2026, obiective pentru anul curent și următor.
- * Rulare: `npm run db:seed:demo`. Nu face nimic dacă există deja susținători.
+ * Date demo pentru dezvoltare: ~50 susținători fictivi și donații în RON/EUR pe 2025–2026.
+ * Rulare: `npm run db:seed:demo` (idempotent; se poate rula și de mai multe ori).
+ *
+ * Folosește doar coloanele din contractul `src/db/schema/crm.ts` (partea 2).
  */
 import "dotenv/config";
-import { eq, sql } from "drizzle-orm";
+import { createHash } from "node:crypto";
+import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { category, donation, objective, supporter, user } from "@/db/schema";
+import { activity, category, donation, exchangeRate, objective, setting, supporter, user } from "@/db/schema";
+import { convert, crossRate, round2 } from "@/lib/currency";
+import { getBaseCurrency, getRonRate } from "@/lib/exchange-rates";
 
-const CURRENT_YEAR = new Date().getFullYear();
-const PREV_YEAR = CURRENT_YEAR - 1;
-const NEXT_YEAR = CURRENT_YEAR + 1;
+const DEMO_SEED = 20261219;
+const EUR_SHARE: Record<string, number> = {
+  individual: 0.22,
+  company: 0.45,
+  foundation: 0.6,
+  partner: 0.28,
+};
 
-type CatKey = "individual_donors" | "corporate_sponsors" | "foundations" | "partners";
-type SType = "individual" | "company" | "foundation" | "partner";
+const CATEGORIES = [
+  { key: "individual_donors", nameRo: "Donatori persoane fizice", nameEn: "Individual donors" },
+  { key: "corporate_sponsors", nameRo: "Sponsori companii", nameEn: "Corporate sponsors" },
+  { key: "foundations", nameRo: "Fundații și granturi", nameEn: "Foundations and grants" },
+  { key: "partners", nameRo: "Parteneri", nameEn: "Partners" },
+] as const;
 
-interface DemoSupporter {
-  key: string;
-  type: SType;
-  categoryKey: CatKey;
-  displayName: string;
-  firstName?: string;
-  lastName?: string;
-  city: string;
-  notes?: string;
-  /** [an, luna (1-12), suma în RON, tip] */
-  donations: [year: number, month: number, amount: number, kind?: "one_time" | "recurring" | "in_memoriam"][];
-}
-
-const DEMO: DemoSupporter[] = [
-  // ----- Persoane fizice -----
-  {
-    key: "maria",
-    type: "individual",
-    categoryKey: "individual_donors",
-    displayName: "Maria Popescu",
-    firstName: "Maria",
-    lastName: "Popescu",
-    city: "Cluj-Napoca",
-    notes: "Susține programul de îngrijire paliativă la domiciliu; donează lunar.",
-    donations: [
-      [PREV_YEAR, 1, 250, "recurring"],
-      [PREV_YEAR, 4, 250, "recurring"],
-      [PREV_YEAR, 9, 250, "recurring"],
-      [CURRENT_YEAR, 1, 300, "recurring"],
-      [CURRENT_YEAR, 3, 300, "recurring"],
-      [CURRENT_YEAR, 6, 300, "recurring"],
-      [CURRENT_YEAR, 10, 400, "recurring"],
-    ],
-  },
-  {
-    key: "andrei",
-    type: "individual",
-    categoryKey: "individual_donors",
-    displayName: "Andrei Ionescu",
-    firstName: "Andrei",
-    lastName: "Ionescu",
-    city: "București",
-    notes: "Interesat de programele pentru copii și de voluntariat.",
-    donations: [
-      [PREV_YEAR, 3, 500],
-      [PREV_YEAR, 11, 500],
-      [CURRENT_YEAR, 2, 750],
-      [CURRENT_YEAR, 5, 1000],
-      [CURRENT_YEAR, 9, 800],
-    ],
-  },
-  {
-    key: "elena",
-    type: "individual",
-    categoryKey: "individual_donors",
-    displayName: "Elena Dumitrescu",
-    firstName: "Elena",
-    lastName: "Dumitrescu",
-    city: "Timișoara",
-    notes: "Donează în memoria mamei sale; preferă comunicarea pe email.",
-    donations: [
-      [CURRENT_YEAR, 1, 400, "in_memoriam"],
-      [CURRENT_YEAR, 4, 400, "in_memoriam"],
-      [CURRENT_YEAR, 8, 600, "in_memoriam"],
-    ],
-  },
-  {
-    key: "ioan",
-    type: "individual",
-    categoryKey: "individual_donors",
-    displayName: "Ioan Munteanu",
-    firstName: "Ioan",
-    lastName: "Munteanu",
-    city: "Iași",
-    notes: "A donat constant în 2025; nu a mai donat anul acesta.",
-    donations: [
-      [PREV_YEAR, 2, 600, "recurring"],
-      [PREV_YEAR, 6, 600, "recurring"],
-      [PREV_YEAR, 10, 600, "recurring"],
-    ],
-  },
-  {
-    key: "ana",
-    type: "individual",
-    categoryKey: "individual_donors",
-    displayName: "Ana Stoica",
-    firstName: "Ana",
-    lastName: "Stoica",
-    city: "Brașov",
-    notes: "Voluntară la evenimente; donează ocazional.",
-    donations: [
-      [PREV_YEAR, 5, 200],
-      [CURRENT_YEAR, 3, 200],
-      [CURRENT_YEAR, 7, 250],
-      [CURRENT_YEAR, 11, 350],
-    ],
-  },
-  {
-    key: "vlad",
-    type: "individual",
-    categoryKey: "individual_donors",
-    displayName: "Vlad Georgescu",
-    firstName: "Vlad",
-    lastName: "Georgescu",
-    city: "Sibiu",
-    notes: "Donator nou în 2026.",
-    donations: [
-      [CURRENT_YEAR, 5, 1_200],
-      [CURRENT_YEAR, 10, 1_500],
-    ],
-  },
-
-  // ----- Companii -----
-  {
-    key: "technova",
-    type: "company",
-    categoryKey: "corporate_sponsors",
-    displayName: "TechNova Software SRL",
-    city: "Cluj-Napoca",
-    notes: "Companie de software; susține proiectul Copiii Acasă și programe de educație.",
-    donations: [
-      [PREV_YEAR, 2, 8_000],
-      [PREV_YEAR, 9, 6_000],
-      [CURRENT_YEAR, 2, 10_000],
-      [CURRENT_YEAR, 6, 12_000],
-    ],
-  },
-  {
-    key: "nordconstruct",
-    type: "company",
-    categoryKey: "corporate_sponsors",
-    displayName: "NordConstruct Imobiliare SA",
-    city: "București",
-    notes: "Companie de construcții și imobiliare; interesează evenimentele caritabile.",
-    donations: [
-      [PREV_YEAR, 4, 5_000],
-      [PREV_YEAR, 10, 5_000],
-      [CURRENT_YEAR, 3, 7_500],
-      [CURRENT_YEAR, 9, 7_500],
-    ],
-  },
-  {
-    key: "farmalex",
-    type: "company",
-    categoryKey: "corporate_sponsors",
-    displayName: "Farmalex SRL",
-    city: "Târgu Mureș",
-    notes: "Producător de produse farmaceutice și medicale; campanie de sănătate în 2026.",
-    donations: [
-      [PREV_YEAR, 3, 4_000],
-      [CURRENT_YEAR, 4, 5_500],
-      [CURRENT_YEAR, 8, 4_500],
-    ],
-  },
-  {
-    key: "bancapis",
-    type: "company",
-    categoryKey: "corporate_sponsors",
-    displayName: "Banca Pisău SA",
-    city: "Cluj-Napoca",
-    notes: "Bancă; sponsoriza evenimentul anual în 2025, fără donații în 2026.",
-    donations: [
-      [PREV_YEAR, 1, 15_000],
-      [PREV_YEAR, 7, 10_000],
-    ],
-  },
-
-  // ----- Fundații -----
-  {
-    key: "fundatiacopii",
-    type: "foundation",
-    categoryKey: "foundations",
-    displayName: "Fundația Copiii Acasă",
-    city: "Cluj-Napoca",
-    notes: "Fundație parteneră pe programul de pediatrie paliativă și sprijin pentru copii.",
-    donations: [
-      [PREV_YEAR, 6, 9_000],
-      [CURRENT_YEAR, 1, 12_000],
-      [CURRENT_YEAR, 7, 8_000],
-    ],
-  },
-  {
-    key: "fundatiainnova",
-    type: "foundation",
-    categoryKey: "foundations",
-    displayName: "Fundația Innova",
-    city: "București",
-    notes: "Grant pentru digitalizare și educație medicală.",
-    donations: [
-      [PREV_YEAR, 2, 7_000],
-      [CURRENT_YEAR, 5, 6_000],
-    ],
-  },
-  {
-    key: "fundatiaverde",
-    type: "foundation",
-    categoryKey: "foundations",
-    displayName: "Fundația Verde",
-    city: "Oradea",
-    notes: "Granturi de mediu; a susținut un proiect în 2025.",
-    donations: [
-      [PREV_YEAR, 4, 10_000],
-      [PREV_YEAR, 11, 4_000],
-    ],
-  },
-
-  // ----- Parteneri -----
-  {
-    key: "rotary",
-    type: "partner",
-    categoryKey: "partners",
-    displayName: "Rotary Club Cluj",
-    city: "Cluj-Napoca",
-    notes: "Partener pentru evenimente și voluntariat.",
-    donations: [
-      [PREV_YEAR, 5, 2_000],
-      [CURRENT_YEAR, 4, 3_000],
-      [CURRENT_YEAR, 10, 2_000],
-    ],
-  },
-  {
-    key: "colegiu",
-    type: "partner",
-    categoryKey: "partners",
-    displayName: "Asociația Medicilor din Iași",
-    city: "Iași",
-    notes: "Partener medical; sprijină îngrijirea paliativă și vârstnicii.",
-    donations: [
-      [CURRENT_YEAR, 2, 1_500],
-      [CURRENT_YEAR, 6, 1_500],
-      [CURRENT_YEAR, 9, 1_000],
-    ],
-  },
-  {
-    key: "liceu",
-    type: "partner",
-    categoryKey: "partners",
-    displayName: "Liceul Teoretic Avram Iancu",
-    city: "Cluj-Napoca",
-    notes: "Partener educațional; elevii organizează colecte în fiecare an.",
-    donations: [
-      [PREV_YEAR, 12, 1_200],
-      [CURRENT_YEAR, 3, 900],
-      [CURRENT_YEAR, 12, 1_100],
-    ],
-  },
+const FIRST_NAMES = [
+  "Ana", "Ion", "Maria", "Andrei", "Elena", "Mihai", "Ioana", "Alexandru", "Cristina", "Sorin",
+  "Diana", "Radu", "Gabriela", "Daniel", "Roxana", "Bogdan", "Simona", "Florin", "Alina", "Vlad",
+  "Laura", "Cătălin", "Mihaela", "Ștefan", "Raluca",
 ];
 
-function isoDay(year: number, month: number, day = 12) {
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+const LAST_NAMES = [
+  "Popescu", "Ionescu", "Dumitrescu", "Stan", "Radu", "Munteanu", "Constantin", "Marin", "Stoica",
+  "Gheorghe", "Nistor", "Iliescu", "Dobre", "Lungu", "Matei", "Toma", "Cristea", "Barbu", "Neagu",
+  "Enache", "Mihalache", "Șerban", "Mocanu", "Sandu", "Bălan",
+];
+
+const COMPANIES = [
+  "Tehnica Verde SRL", "Atelierul de Lumină SRL", "Nord Consulting SRL", "Casa Bunicilor SRL",
+  "SoftParc SRL", "Grădina cu Flori SRL", "Medica Plus SRL", "Cărți și Idei SRL",
+  "Delta Logistic SRL", "Podul de Piatră SRL", "Alba Impex SRL", "Nova Energie SRL",
+];
+
+const FOUNDATIONS = [
+  "Fundația Speranță", "Fundația pentru Comunitate", "Fundația Zâmbetului",
+  "Fundația Căminul Cald", "Fundația Rădăcini", "Fundația Viitor Împreună",
+  "Fundația Lumina de la Capăt", "Fundația Sfântul Nicolae",
+];
+
+const PARTNERS = [
+  "Asociația Prietenii Spitalului", "Liceul Teoretic Exemplu", "Parohia Sfânta Maria",
+  "Clubul Rotary Local", "Biblioteca Județeană",
+];
+
+const CITIES = [
+  "Cluj-Napoca", "București", "Iași", "Timișoara", "Brașov", "Sibiu", "Oradea", "Constanța",
+  "Craiova", "Arad", "Pitești", "Bacău",
+];
+
+const PROJECTS = [
+  "Îngrijire paliativă",
+  "Sprijin pentru familii",
+  "Echipamente medicale",
+  "Renovare centru",
+  "Voluntariat",
+  "Consiliere și acompaniere",
+];
+
+const KINDS = ["one_time", "one_time", "one_time", "recurring", "in_memoriam"] as const;
+
+const APPROX_RON: Record<string, number> = {
+  RON: 1,
+  EUR: 4.98,
+  USD: 4.55,
+  GBP: 5.8,
+  CHF: 5.15,
+  HUF: 0.0125,
+  MDL: 0.255,
+};
+
+function mulberry32(seed: number) {
+  return function next() {
+    let t = (seed += 0x6d2b79f5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const rand = mulberry32(DEMO_SEED);
+const randInt = (min: number, max: number) => Math.floor(rand() * (max - min + 1)) + min;
+const pick = <T>(items: readonly T[]): T => items[Math.floor(rand() * items.length)];
+
+/** UUID determinist, ca seed-ul demo să fie idempotent. */
+function demoId(kind: string, index: number): string {
+  const hash = createHash("sha1").update(`donorcrm-demo:${kind}:${index}`).digest("hex");
+  return `${hash.slice(0, 8)}-${hash.slice(8, 12)}-5${hash.slice(13, 16)}-a${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function isoDay(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+function randomDay(startIso: string, endIso: string): string {
+  const start = Date.parse(`${startIso}T00:00:00Z`);
+  const end = Date.parse(`${endIso}T00:00:00Z`);
+  const days = Math.max(0, Math.floor((end - start) / DAY_MS));
+  return isoDay(new Date(start + Math.floor(rand() * (days + 1)) * DAY_MS));
+}
+
+function syntheticRate(currency: string, day: string): number {
+  if (currency === "RON") return 1;
+  const base = APPROX_RON[currency] ?? 4.5;
+  const [year, month] = day.split("-").map(Number);
+  const drift = ((year - 2025) * 12 + month) * 0.004;
+  return Number((base + drift).toFixed(4));
+}
+
+interface DemoSupporter {
+  index: number;
+  id: string;
+  type: "individual" | "company" | "foundation" | "partner";
+  categoryKey: (typeof CATEGORIES)[number]["key"];
+  firstName: string | null;
+  lastName: string | null;
+  displayName: string;
+  email: string;
+  city: string;
+  locale: "ro" | "en";
+  notes: string;
+  lapsed: boolean;
+}
+
+function buildSupporters(): DemoSupporter[] {
+  const result: DemoSupporter[] = [];
+  let index = 0;
+
+  for (let i = 0; i < 25; i++, index++) {
+    const firstName = FIRST_NAMES[i % FIRST_NAMES.length];
+    const lastName = LAST_NAMES[(i * 7 + 3) % LAST_NAMES.length];
+    result.push({
+      index,
+      id: demoId("supporter", index),
+      type: "individual",
+      categoryKey: "individual_donors",
+      firstName,
+      lastName,
+      displayName: `${firstName} ${lastName}`,
+      email: `donator${index + 1}@example.com`,
+      city: pick(CITIES),
+      locale: rand() < 0.15 ? "en" : "ro",
+      notes: "Susținător fictiv (date demo).",
+      lapsed: index % 7 === 1,
+    });
+  }
+
+  for (let i = 0; i < COMPANIES.length; i++, index++) {
+    result.push({
+      index,
+      id: demoId("supporter", index),
+      type: "company",
+      categoryKey: "corporate_sponsors",
+      firstName: null,
+      lastName: null,
+      displayName: COMPANIES[i],
+      email: `contact${index + 1}@example.com`,
+      city: pick(CITIES),
+      locale: rand() < 0.25 ? "en" : "ro",
+      notes: "Companie fictivă (date demo).",
+      lapsed: index % 7 === 1,
+    });
+  }
+
+  for (let i = 0; i < FOUNDATIONS.length; i++, index++) {
+    result.push({
+      index,
+      id: demoId("supporter", index),
+      type: "foundation",
+      categoryKey: "foundations",
+      firstName: null,
+      lastName: null,
+      displayName: FOUNDATIONS[i],
+      email: `fond${index + 1}@example.com`,
+      city: pick(CITIES),
+      locale: rand() < 0.2 ? "en" : "ro",
+      notes: "Fundație fictivă (date demo).",
+      lapsed: index % 7 === 1,
+    });
+  }
+
+  for (let i = 0; i < PARTNERS.length; i++, index++) {
+    result.push({
+      index,
+      id: demoId("supporter", index),
+      type: "partner",
+      categoryKey: "partners",
+      firstName: null,
+      lastName: null,
+      displayName: PARTNERS[i],
+      email: `partener${index + 1}@example.com`,
+      city: pick(CITIES),
+      locale: rand() < 0.2 ? "en" : "ro",
+      notes: "Partener fictiv (date demo).",
+      lapsed: index % 7 === 1,
+    });
+  }
+
+  return result;
+}
+
+interface DemoDonation {
+  index: number;
+  id: string;
+  supporter: DemoSupporter;
+  amount: number;
+  currency: "RON" | "EUR";
+  day: string;
+  project: string;
+  kind: string;
+}
+
+function donationRange(s: DemoSupporter): { min: number; max: number } {
+  switch (s.type) {
+    case "company":
+      return { min: 1000, max: 20000 };
+    case "foundation":
+      return { min: 5000, max: 40000 };
+    case "partner":
+      return { min: 500, max: 8000 };
+    case "individual":
+    default:
+      return { min: 50, max: 1500 };
+  }
 }
 
 async function main() {
-  const [existing] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(supporter);
-  if (Number(existing?.count ?? 0) > 0) {
-    console.log("Există deja susținători în baza de date; seed-ul demo nu a fost aplicat.");
-    process.exit(0);
+  // Referințe de bază (dacă seed-ul normal nu a rulat încă).
+  await db.insert(category).values([...CATEGORIES]).onConflictDoNothing();
+  await db
+    .insert(setting)
+    .values([
+      { key: "currency.base", value: "RON" },
+      { key: "currency.enabled", value: ["RON", "EUR", "USD"] },
+      { key: "locale.default", value: "ro" },
+    ])
+    .onConflictDoNothing();
+
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL ?? "admin@hospice.local").toLowerCase();
+  const admin = await db.query.user.findFirst({ where: eq(user.email, adminEmail) });
+  const ownerId = admin?.id ?? null;
+
+  const categories = await db.select().from(category);
+  const categoryByKey = new Map(categories.map((c) => [c.key, c.id]));
+
+  const supporters = buildSupporters();
+
+  // Susținătorii (idempotent prin UUID determinist).
+  for (const s of supporters) {
+    const createdDay = randomDay("2024-01-15", "2024-12-15");
+    await db
+      .insert(supporter)
+      .values({
+        id: s.id,
+        type: s.type,
+        categoryId: categoryByKey.get(s.categoryKey) ?? null,
+        firstName: s.firstName,
+        lastName: s.lastName,
+        displayName: s.displayName,
+        email: s.email,
+        phone: `+40 7${randInt(10, 99)} ${randInt(100, 999)} ${randInt(100, 999)}`,
+        city: s.city,
+        locale: s.locale,
+        notes: s.notes,
+        ownerId,
+        createdAt: new Date(`${createdDay}T09:00:00Z`),
+        updatedAt: new Date(`${createdDay}T09:00:00Z`),
+      })
+      .onConflictDoNothing();
   }
 
-  const cats = await db.select().from(category);
-  const catByKey = new Map(cats.map((c) => [c.key, c]));
-  for (const needed of ["individual_donors", "corporate_sponsors", "foundations", "partners"] as const) {
-    if (!catByKey.has(needed)) {
-      throw new Error(`Lipsește categoria „${needed}”. Rulează mai întâi npm run db:seed.`);
+  // Donații: 2025–2026, RON și EUR; câțiva susținători sunt inactivi de peste 6 luni.
+  const donations: DemoDonation[] = [];
+  let donationIndex = 0;
+  for (const s of supporters) {
+    const isRecent = !s.lapsed && s.index % 5 === 0;
+    const count =
+      s.type === "company"
+        ? randInt(3, 6)
+        : s.type === "foundation"
+          ? randInt(2, 5)
+          : s.type === "partner"
+            ? randInt(1, 3)
+            : randInt(1, 4);
+
+    for (let j = 0; j < count; j++) {
+      let day: string;
+      if (s.lapsed) {
+        day = randomDay("2025-02-01", "2025-08-31");
+      } else if (isRecent && j === 0) {
+        day = randomDay("2026-12-01", "2026-12-15");
+      } else {
+        day = randomDay("2025-01-10", "2026-12-15");
+      }
+      const currency: "RON" | "EUR" = rand() < EUR_SHARE[s.type] ? "EUR" : "RON";
+      const { min, max } = donationRange(s);
+      let amount = randInt(min, max);
+      const step = currency === "EUR" ? 10 : 50;
+      amount = Math.max(step, Math.round(amount / step) * step);
+      if (currency === "EUR" && s.type === "individual") amount = Math.max(10, amount);
+      const index = donationIndex++;
+      donations.push({
+        index,
+        id: demoId("donation", index),
+        supporter: s,
+        amount,
+        currency,
+        day,
+        project: pick(PROJECTS),
+        kind: pick(KINDS),
+      });
     }
   }
 
-  const admin = await db.query.user.findFirst({ where: eq(user.email, "admin@hospice.local") });
-  const createdIds = new Map<string, string>();
-  const raisedByCategory = new Map<string, { amount: number; supporters: Set<string> }>();
-
-  for (const person of DEMO) {
-    const cat = catByKey.get(person.categoryKey)!;
-    const [row] = await db
-      .insert(supporter)
-      .values({
-        type: person.type,
-        categoryId: cat.id,
-        firstName: person.firstName ?? null,
-        lastName: person.lastName ?? null,
-        displayName: person.displayName,
-        email: `${person.key}@exemplu.local`,
-        city: person.city,
-        locale: "ro",
-        notes: person.notes ?? null,
-        ownerId: admin?.id ?? null,
-      })
-      .returning({ id: supporter.id });
-    createdIds.set(person.key, row.id);
-
-    for (const [year, month, amount, kind] of person.donations) {
-      await db.insert(donation).values({
-        supporterId: row.id,
-        amount: amount.toFixed(2),
-        currency: "RON",
-        amountBase: amount.toFixed(2),
-        baseCurrency: "RON",
-        exchangeRate: "1",
-        receivedOn: isoDay(year, month, 10 + (month % 15)),
-        kind: kind ?? "one_time",
-        project: person.categoryKey === "individual_donors" ? "Îngrijire paliativă" : "Programe hospice",
-        createdBy: admin?.id ?? null,
-      });
-      if (year === CURRENT_YEAR) {
-        const entry = raisedByCategory.get(cat.id) ?? { amount: 0, supporters: new Set<string>() };
-        entry.amount += amount;
-        entry.supporters.add(row.id);
-        raisedByCategory.set(cat.id, entry);
+  // Cursuri sintetice pentru zilele din demo (BNR publică doar cursul zilei curente).
+  const baseCurrency = await getBaseCurrency();
+  const ratePairs = new Map<string, { day: string; currency: string; rate: number }>();
+  for (const d of donations) {
+    for (const currency of new Set([d.currency, baseCurrency])) {
+      if (currency === "RON") continue;
+      const key = `${d.day}:${currency}`;
+      if (!ratePairs.has(key)) {
+        ratePairs.set(key, { day: d.day, currency, rate: syntheticRate(currency, d.day) });
       }
     }
   }
-
-  // Obiective pentru anul curent: unele atinse, altele peste 50%, altele în progres.
-  const currentFactors: Record<CatKey, number> = {
-    individual_donors: 0.85, // atins
-    corporate_sponsors: 1.55, // peste 50%
-    foundations: 2.1, // peste 50%
-    partners: 4.5, // în progres
-  };
-  const currentSupporterFactors: Record<CatKey, number> = {
-    individual_donors: 1,
-    corporate_sponsors: 1,
-    foundations: 1,
-    partners: 1,
-  };
-
-  for (const key of ["individual_donors", "corporate_sponsors", "foundations", "partners"] as const) {
-    const cat = catByKey.get(key)!;
-    const raised = raisedByCategory.get(cat.id) ?? { amount: 0, supporters: new Set<string>() };
-    const factor = currentFactors[key];
-    const targetAmount = Math.max(1_000, Math.round((raised.amount * factor) / 500) * 500);
-    const supporterCount = Math.max(1, raised.supporters.size);
-    const targetSupporters = Math.max(
-      1,
-      Math.round(supporterCount * currentSupporterFactors[key]),
-    );
-
+  if (ratePairs.size > 0) {
     await db
-      .insert(objective)
+      .insert(exchangeRate)
+      .values(
+        Array.from(ratePairs.values()).map((r) => ({
+          day: r.day,
+          currency: r.currency,
+          rate: String(r.rate),
+          source: "demo",
+        })),
+      )
+      .onConflictDoNothing();
+  }
+
+  const rateCache = new Map<string, number>();
+  async function ronRate(currency: string, day: string): Promise<number> {
+    if (currency === "RON") return 1;
+    const key = `${currency}:${day}`;
+    let rate = rateCache.get(key);
+    if (rate === undefined) {
+      rate = await getRonRate(currency, day);
+      rateCache.set(key, rate);
+    }
+    return rate;
+  }
+
+  const latestContact = new Map<string, Date>();
+  const touch = (supporterId: string, date: Date) => {
+    const current = latestContact.get(supporterId);
+    if (!current || date > current) latestContact.set(supporterId, date);
+  };
+
+  let activityIndex = 0;
+  for (const d of donations) {
+    const currencyRate = await ronRate(d.currency, d.day);
+    const baseRate = await ronRate(baseCurrency, d.day);
+    const rates = { [d.currency]: currencyRate, [baseCurrency]: baseRate };
+    const amountBase = round2(convert(d.amount, d.currency, baseCurrency, rates));
+    const rate = crossRate(d.currency, baseCurrency, rates);
+    const occurredAt = new Date(`${d.day}T10:00:00Z`);
+    await db
+      .insert(donation)
       .values({
-        categoryId: cat.id,
-        year: CURRENT_YEAR,
-        targetAmount: targetAmount.toFixed(2),
-        targetSupporters,
-        notes: `Obiectiv demo ${CURRENT_YEAR}`,
+        id: d.id,
+        supporterId: d.supporter.id,
+        amount: String(d.amount),
+        currency: d.currency,
+        amountBase: String(amountBase),
+        baseCurrency,
+        exchangeRate: String(rate),
+        receivedOn: d.day,
+        project: d.project,
+        kind: d.kind,
+        createdBy: ownerId,
+        createdAt: occurredAt,
       })
       .onConflictDoNothing();
+    touch(d.supporter.id, occurredAt);
 
     await db
-      .insert(objective)
+      .insert(activity)
       .values({
-        categoryId: cat.id,
-        year: NEXT_YEAR,
-        targetAmount: (Math.max(1_000, Math.round((raised.amount * factor * 1.2) / 500) * 500) + 5_000).toFixed(2),
-        targetSupporters: targetSupporters + 2,
-        notes: `Obiectiv demo ${NEXT_YEAR}`,
+        id: demoId("activity-donation", activityIndex++),
+        supporterId: d.supporter.id,
+        type: "donation",
+        summary: `Donație ${d.amount} ${d.currency} — ${d.project}`,
+        occurredAt,
+        userId: ownerId,
+        source: "demo",
       })
+      .onConflictDoNothing();
+  }
+
+  // Câteva activități suplimentare (apeluri, emailuri) pentru timeline.
+  for (const s of supporters) {
+    const extraCount = s.lapsed ? 1 : s.index % 3;
+    for (let j = 0; j < extraCount; j++) {
+      const type = pick(["call", "email", "note"] as const);
+      const day = s.lapsed
+        ? randomDay("2025-03-01", "2025-07-31")
+        : randomDay("2025-06-01", "2026-12-10");
+      const occurredAt = new Date(`${day}T12:00:00Z`);
+      const summary =
+        type === "call"
+          ? "Apel de mulțumire și informare"
+          : type === "email"
+            ? "Email cu noutăți despre proiecte"
+            : "Notă internă despre discuție";
+      await db
+        .insert(activity)
+        .values({
+          id: demoId("activity-extra", activityIndex++),
+          supporterId: s.id,
+          type,
+          summary,
+          occurredAt,
+          userId: ownerId,
+          source: "demo",
+        })
+        .onConflictDoNothing();
+      touch(s.id, occurredAt);
+    }
+  }
+
+  // last_contact_at = cea mai recentă interacțiune.
+  for (const s of supporters) {
+    const last = latestContact.get(s.id);
+    if (last) {
+      await db
+        .update(supporter)
+        .set({ lastContactAt: last })
+        .where(eq(supporter.id, s.id));
+    }
+  }
+
+  // Obiective pe categorii (partea 3): anul curent și următorul, calculate din donațiile demo.
+  const currentYear = new Date().getFullYear();
+  const nextYear = currentYear + 1;
+  const raisedRows = await db
+    .select({
+      categoryId: supporter.categoryId,
+      raised: sql<string>`coalesce(sum(${donation.amountBase}), 0)::text`,
+      supporters: sql<number>`count(distinct ${donation.supporterId})::int`,
+    })
+    .from(donation)
+    .innerJoin(supporter, eq(donation.supporterId, supporter.id))
+    .where(
+      and(
+        gte(donation.receivedOn, `${currentYear}-01-01`),
+        lte(donation.receivedOn, `${currentYear}-12-31`),
+      ),
+    )
+    .groupBy(supporter.categoryId);
+  const raisedByCategory = new Map(
+    raisedRows
+      .filter((r): r is typeof r & { categoryId: string } => Boolean(r.categoryId))
+      .map((r) => [r.categoryId, { raised: Number(r.raised), supporters: Number(r.supporters) }]),
+  );
+  const roundTarget = (value: number) => Math.max(1_000, Math.round(value / 500) * 500);
+  for (const c of CATEGORIES) {
+    const categoryId = categoryByKey.get(c.key);
+    if (!categoryId) continue;
+    const current = raisedByCategory.get(categoryId) ?? { raised: 0, supporters: 0 };
+    const targetNow = roundTarget(current.raised > 0 ? current.raised * 1.25 : 5_000);
+    const targetNext = roundTarget(Math.max(targetNow, current.raised) * 1.2 + 5_000);
+    await db
+      .insert(objective)
+      .values([
+        {
+          categoryId,
+          year: currentYear,
+          targetAmount: targetNow.toFixed(2),
+          targetSupporters: Math.max(2, Math.ceil(current.supporters * 1.3)),
+          notes: `Obiectiv demo ${currentYear}`,
+        },
+        {
+          categoryId,
+          year: nextYear,
+          targetAmount: targetNext.toFixed(2),
+          targetSupporters: Math.max(4, Math.ceil(current.supporters * 1.3) + 2),
+          notes: `Obiectiv demo ${nextYear}`,
+        },
+      ])
       .onConflictDoNothing();
   }
 
   console.log(
-    `Demo creat: ${DEMO.length} susținători, ${DEMO.reduce((s, p) => s + p.donations.length, 0)} donații, obiective pentru ${CURRENT_YEAR} și ${NEXT_YEAR}.`,
+    `Demo: ${supporters.length} susținători, ${donations.length} donații (RON/EUR, 2025–2026), ${activityIndex} activități, obiective ${currentYear}/${nextYear}.`,
   );
   process.exit(0);
 }

@@ -17,6 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (can(user, "reports.view")) nav.push("reports");
   if (user.role === "admin" || can(user, "settings.manage") || can(user, "ai.settings"))
     nav.push("settings");
+  nav.push("account");
 
   return (
     <div className="flex min-h-screen">

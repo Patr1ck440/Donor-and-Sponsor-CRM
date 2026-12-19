@@ -11,6 +11,11 @@ export default async function SettingsPage() {
   const sections = [
     { href: "/settings/users", label: t("sections.users"), show: user.role === "admin" },
     { href: "/settings/general", label: t("sections.general"), show: can(user, "settings.manage") },
+    {
+      href: "/settings/audit",
+      label: t("sections.audit"),
+      show: user.role === "admin",
+    },
     { href: "/settings/ai", label: t("sections.ai"), show: can(user, "ai.settings") },
     {
       href: "/settings/integrations",
