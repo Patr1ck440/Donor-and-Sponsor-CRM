@@ -15,6 +15,7 @@ export const NAMESPACES = [
   "objectives",
   "ai",
   "flows",
+  "landing",
 ] as const;
 
 export function isLocale(v: unknown): v is Locale {

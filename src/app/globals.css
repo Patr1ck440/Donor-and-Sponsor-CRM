@@ -198,3 +198,25 @@
     transition: none;
   }
 }
+
+/* Pagina de prezentare */
+@keyframes landing-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes landing-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(30px, 20px) scale(1.08); }
+}
+@keyframes landing-bar {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.landing-float { animation: landing-float 7s ease-in-out infinite; }
+.landing-float-slow { animation: landing-float 9s ease-in-out 1s infinite; }
+.landing-blob { animation: landing-drift 18s ease-in-out infinite; }
+.landing-blob-slow { animation-duration: 24s; animation-direction: reverse; }
+.landing-bar { transform-origin: bottom; animation: landing-bar 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-float, .landing-float-slow, .landing-blob, .landing-bar { animation: none; }
+}

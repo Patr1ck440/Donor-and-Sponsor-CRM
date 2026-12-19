@@ -1,0 +1,104 @@
+{
+  "nav": {
+    "features": "Funcții",
+    "flows": "Fluxuri",
+    "ai": "AI local",
+    "demo": "Demo",
+    "tech": "Tehnic",
+    "enter": "Intră în aplicație"
+  },
+  "hero": {
+    "badge": "Rulează pe calculatorul hospice-ului, inclusiv AI-ul",
+    "title": "Fiecare donator primește mulțumirea pe care o merită.",
+    "text": "Donor & Sponsor CRM ține toți susținătorii hospice-ului într-un singur loc, arată live cât de aproape sunteți de obiectivele anului și le mulțumește automat oamenilor care donează.",
+    "cta": "Intră în aplicație",
+    "secondary": "Vezi cum funcționează"
+  },
+  "mock": {
+    "today": "Azi",
+    "risk": "Risc mare de pierdere",
+    "riskText": "Nu a mai donat de 480 de zile. Sună-l azi și mulțumește-i.",
+    "objective": "Obiectiv persoane fizice",
+    "mail": "Mulțumim pentru donația ta, Ion!",
+    "mailText": "250 EUR, primită pe 19.12.2026",
+    "sent": "Trimis automat"
+  },
+  "stats": {
+    "s1": "susținători într-o singură listă",
+    "s2": "fluxuri automate de mulțumire",
+    "s3": "date trimise în afara clădirii",
+    "s4": "limbi: română și engleză"
+  },
+  "problem": {
+    "eyebrow": "Problema",
+    "title": "Datele despre donatori sunt împrăștiate.",
+    "text": "Foi Excel, inboxuri și memoria oamenilor. Mulțumirile se scriu de mână și pleacă atunci când își amintește cineva, așa că mulți oameni care au donat o dată nu mai aud nimic de la hospice. Nimeni nu poate spune dintr-o privire cât mai lipsește până la ținta anului."
+  },
+  "features": {
+    "eyebrow": "Ce poate face echipa",
+    "title": "Totul într-o singură aplicație",
+    "f1t": "Toți susținătorii într-un loc",
+    "f1": "Sponsori, donatori și parteneri cu taguri, istoric complet, căutare și filtre salvate. Import din Excel cu detectarea dublurilor.",
+    "f2t": "Nimeni nu mai e uitat",
+    "f2": "Remindere automate și ecranul Azi, care arată echipei pe cine să sune sau să scrie astăzi.",
+    "f3t": "Obiective cu progres live",
+    "f3": "Țintă pe fiecare categorie, bare de progres, ritmul necesar pe lună și o prognoză.",
+    "f4t": "Mesaje la momentul potrivit",
+    "f4": "Mulțumiri, vești despre impact și reconectare, pe email sau WhatsApp, în limba fiecărui om.",
+    "f5t": "RON, EUR și alte monede",
+    "f5": "Totaluri convertite automat la cursul BNR din ziua donației.",
+    "f6t": "Siguranță și control",
+    "f6": "Roluri și drepturi, jurnal de audit, export și ștergere la cerere conform GDPR, backup zilnic."
+  },
+  "flows": {
+    "eyebrow": "Fluxuri de comunicare",
+    "title": "Trei mesaje care țin oamenii aproape",
+    "t1": "Mulțumire",
+    "w1": "Imediat după donație",
+    "d1": "Cu numele donatorului, suma și data.",
+    "t2": "Update de impact",
+    "w2": "La 30 de zile",
+    "d2": "Ce s-a făcut concret cu banii.",
+    "t3": "Reconectare",
+    "w3": "După 6 luni fără contact",
+    "d3": "O veste recentă și o invitație de a reveni.",
+    "note": "Se respectă consimțământul și dezabonarea. La nevoie, mesajele trec întâi pe la un om care le aprobă."
+  },
+  "ai": {
+    "eyebrow": "AI-ul care lucrează pentru hospice",
+    "title": "Inteligență artificială care nu scoate datele din clădire",
+    "text": "Asistentul rulează local. Numele și sumele donatorilor nu ajung la nicio firmă externă. Pentru răspunsuri mai bune se poate conecta o cheie API, iar „modul strict local” blochează orice apel în afară.",
+    "a1t": "Întrebi, răspunde cu un grafic",
+    "a1": "„Câți donatori recurenți am pierdut anul acesta?”",
+    "a2t": "Raport pentru board dintr-un click",
+    "a2": "Lunar sau trimestrial, gata de descărcat ca PDF.",
+    "a3t": "Risc de pierdere",
+    "a3": "Un scor cu motivul și ce să faci azi, ca echipa să sune la timp.",
+    "a4t": "Lucrează în fundal",
+    "a4": "Propune taguri, rezumă notițe și pregătește zilnic observații noi.",
+    "guard": "AI-ul doar citește și propune. Nu poate șterge sau modifica nimic."
+  },
+  "demo": {
+    "eyebrow": "Cum arată în demo",
+    "title": "Cinci minute, de la donație la raport",
+    "d1": "Filtrăm donatorii care au dat o singură dată și nu au mai fost contactați de 6 luni.",
+    "d2": "Deschidem fișa: istoric complet, scor de risc, următorul contact.",
+    "d3": "Înregistrăm o donație, iar mulțumirea personalizată pleacă singură.",
+    "d4": "Bara obiectivului crește imediat, cu ritmul și prognoza.",
+    "d5": "Întrebăm AI-ul și primim răspunsul cu grafic, calculat local.",
+    "d6": "Un click, iar raportul PDF pentru board e gata.",
+    "tour": "În aplicație, butonul „Tur ghidat” te duce pas cu pas prin demo."
+  },
+  "tech": {
+    "eyebrow": "Partea tehnică",
+    "title": "Open source, pornește cu o singură comandă",
+    "text": "Aplicație web TypeScript care rulează cu docker compose up pe un PC sau server al hospice-ului. Arhitectură pe evenimente: un worker separat pornește fluxurile, recalculările și joburile AI fără să încetinească interfața.",
+    "team": "Construit de 4 oameni în paralel, pe module separate."
+  },
+  "final": {
+    "title": "Niciun donator nu mai rămâne fără mulțumire.",
+    "text": "Echipa știe în fiecare zi pe cine să sune, iar conducerea vede oricând cât de aproape e de obiectivele anului.",
+    "cta": "Intră în aplicație"
+  },
+  "footer": "Donor & Sponsor CRM · proiect pentru hospice · date demo fictive"
+}

@@ -1,0 +1,104 @@
+{
+  "nav": {
+    "features": "Features",
+    "flows": "Flows",
+    "ai": "Local AI",
+    "demo": "Demo",
+    "tech": "Tech",
+    "enter": "Open the app"
+  },
+  "hero": {
+    "badge": "Runs on the hospice's own computer, AI included",
+    "title": "Every donor gets the thank-you they deserve.",
+    "text": "Donor & Sponsor CRM keeps all of the hospice's supporters in one place, shows live how close you are to this year's goals and thanks people automatically when they give.",
+    "cta": "Open the app",
+    "secondary": "See how it works"
+  },
+  "mock": {
+    "today": "Today",
+    "risk": "High risk of lapsing",
+    "riskText": "No donation for 480 days. Call today and say thank you.",
+    "objective": "Individual donors goal",
+    "mail": "Thank you for your gift, Ion!",
+    "mailText": "250 EUR, received on 19.12.2026",
+    "sent": "Sent automatically"
+  },
+  "stats": {
+    "s1": "supporters in a single list",
+    "s2": "automated thank-you flows",
+    "s3": "data sent outside the building",
+    "s4": "languages: Romanian and English"
+  },
+  "problem": {
+    "eyebrow": "The problem",
+    "title": "Donor data is scattered everywhere.",
+    "text": "Spreadsheets, inboxes and people's memory. Thank-you notes are written by hand and go out whenever someone remembers, so many one-time donors never hear from the hospice again. Nobody can tell at a glance how far the team is from this year's target."
+  },
+  "features": {
+    "eyebrow": "What the team can do",
+    "title": "Everything in one app",
+    "f1t": "All supporters in one place",
+    "f1": "Sponsors, donors and partners with tags, full history, search and saved filters. Excel import with duplicate detection.",
+    "f2t": "Nobody is forgotten",
+    "f2": "Automatic reminders and a Today screen that shows who to call or write to today.",
+    "f3t": "Goals with live progress",
+    "f3": "A target per category, progress bars, the monthly pace needed and a forecast.",
+    "f4t": "Messages at the right moment",
+    "f4": "Thank-yous, impact news and re-engagement, by email or WhatsApp, in each person's language.",
+    "f5t": "RON, EUR and more",
+    "f5": "Totals converted automatically at the BNR rate of the donation day.",
+    "f6t": "Safety and control",
+    "f6": "Roles and permissions, audit log, GDPR export and erasure on request, daily backup."
+  },
+  "flows": {
+    "eyebrow": "Communication flows",
+    "title": "Three messages that keep people close",
+    "t1": "Thank you",
+    "w1": "Right after the gift",
+    "d1": "With the donor's name, amount and date.",
+    "t2": "Impact update",
+    "w2": "After 30 days",
+    "d2": "What the money actually did.",
+    "t3": "Re-engagement",
+    "w3": "After 6 months without contact",
+    "d3": "Recent news and an invitation to come back.",
+    "note": "Consent and unsubscribes are respected. If needed, messages wait for a person to approve them."
+  },
+  "ai": {
+    "eyebrow": "AI that works for the hospice",
+    "title": "Artificial intelligence that keeps data in the building",
+    "text": "The assistant runs locally. Donor names and amounts never reach an outside company. An API key can be connected for better answers, and a strict local mode blocks any outside call.",
+    "a1t": "Ask, get a chart",
+    "a1": "\"How many recurring donors did we lose this year?\"",
+    "a2t": "Board report in one click",
+    "a2": "Monthly or quarterly, ready to download as PDF.",
+    "a3t": "Lapse risk",
+    "a3": "A score with the reason and what to do today, so the team calls in time.",
+    "a4t": "Works in the background",
+    "a4": "Suggests tags, summarises notes and prepares new insights every day.",
+    "guard": "The AI only reads and suggests. It cannot delete or change anything."
+  },
+  "demo": {
+    "eyebrow": "The demo",
+    "title": "Five minutes, from gift to report",
+    "d1": "Filter one-time donors who haven't been contacted for 6 months.",
+    "d2": "Open a profile: full history, risk score, next contact.",
+    "d3": "Record a donation and the personal thank-you goes out by itself.",
+    "d4": "The goal bar grows right away, with pace and forecast.",
+    "d5": "Ask the AI and get the answer as a chart, computed locally.",
+    "d6": "One click and the board PDF is ready.",
+    "tour": "In the app, the Guided tour button walks you through the demo step by step."
+  },
+  "tech": {
+    "eyebrow": "Under the hood",
+    "title": "Open source, starts with one command",
+    "text": "A TypeScript web app that runs with docker compose up on a hospice PC or server. Event-driven: a separate worker runs flows, recalculations and AI jobs without slowing the interface.",
+    "team": "Built by 4 people in parallel, on separate modules."
+  },
+  "final": {
+    "title": "No donor goes without a thank-you.",
+    "text": "The team knows who to call every day, and leadership can always see how close the year's goals are.",
+    "cta": "Open the app"
+  },
+  "footer": "Donor & Sponsor CRM · a hospice project · fictional demo data"
+}

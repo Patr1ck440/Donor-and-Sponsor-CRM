@@ -4,6 +4,14 @@ import { LoginForm } from "./login-form";
 
 export default async function LoginPage() {
   const t = await getTranslations();
+  // În modul demo afișăm contul de prezentare (din .env); ascuns cu DEMO_MODE=false.
+  const demo =
+    process.env.DEMO_MODE !== "false" && process.env.SEED_ADMIN_PASSWORD
+      ? {
+          email: process.env.SEED_ADMIN_EMAIL ?? "admin@hospice.local",
+          password: process.env.SEED_ADMIN_PASSWORD,
+        }
+      : null;
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       <section className="relative hidden overflow-hidden bg-gradient-to-br from-[oklch(0.42_0.08_190)] via-[oklch(0.5_0.09_180)] to-[oklch(0.62_0.09_150)] p-12 text-white lg:flex lg:flex-col lg:justify-between">
@@ -31,7 +39,7 @@ export default async function LoginPage() {
         <div className="w-full max-w-sm [animation:fade-up_0.6s_ease_both]">
           <h2 className="text-2xl font-semibold">{t("auth.title")}</h2>
           <p className="mb-8 mt-1 text-sm text-muted-foreground">{t("auth.subtitle")}</p>
-          <LoginForm />
+          <LoginForm demo={demo} />
         </div>
       </section>
     </main>

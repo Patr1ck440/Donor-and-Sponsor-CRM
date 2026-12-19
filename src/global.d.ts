@@ -6,6 +6,7 @@ import type crm from "../messages/ro/crm.json";
 import type objectives from "../messages/ro/objectives.json";
 import type ai from "../messages/ro/ai.json";
 import type flows from "../messages/ro/flows.json";
+import type landing from "../messages/ro/landing.json";
 
 // Cheile de traducere sunt verificate la compilare pe baza fișierelor în română.
 declare module "next-intl" {
@@ -19,6 +20,7 @@ declare module "next-intl" {
       objectives: typeof objectives;
       ai: typeof ai;
       flows: typeof flows;
+      landing: typeof landing;
     };
   }
 }

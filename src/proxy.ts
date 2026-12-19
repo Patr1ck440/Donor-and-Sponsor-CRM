@@ -7,13 +7,15 @@ import { getSessionCookie } from "better-auth/cookies";
  */
 export function proxy(request: NextRequest) {
   if (!getSessionCookie(request)) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    // Vizitatorii nelogați văd pagina de prezentare pe „/”, restul paginilor cer login.
+    const target = request.nextUrl.pathname === "/" ? "/welcome" : "/login";
+    return NextResponse.redirect(new URL(target, request.url));
   }
   return NextResponse.next();
 }
 
 export const config = {
   matcher: [
-    "/((?!login|api/auth|api/webhooks|_next|favicon.ico|Documentatie-Flows-Comunicare\\.pdf$).*)",
+    "/((?!login|welcome|api/auth|api/webhooks|_next|favicon.ico|Documentatie-Flows-Comunicare\\.pdf$).*)",
   ],
 };
