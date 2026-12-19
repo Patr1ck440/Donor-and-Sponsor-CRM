@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import * as XLSX from "xlsx";
 import { db } from "@/db";
 import { category } from "@/db/schema";
+import { audit } from "@/lib/audit";
 import { getBaseCurrency } from "@/lib/exchange-rates";
 import { can } from "@/lib/permissions";
 import { getCurrentUser } from "@/lib/session";
@@ -66,8 +67,16 @@ export async function GET(req: NextRequest) {
   ]);
 
   const stamp = new Date().toISOString().slice(0, 10);
+  const exportFormat = format === "xlsx" || format === "excel" ? "xlsx" : "csv";
 
-  if (format === "xlsx" || format === "excel") {
+  await audit({
+    userId: user.id,
+    action: "supporters.export",
+    entity: "supporter",
+    changes: { format: exportFormat, count: rows.length },
+  });
+
+  if (exportFormat === "xlsx") {
     const ws = XLSX.utils.aoa_to_sheet([headers, ...matrix]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Supporters");

@@ -44,12 +44,82 @@ export async function previewImportAction(
   if (sheet.headers.length === 0 || sheet.rows.length === 0) return { error: "import_empty" };
   if (sheet.rows.length > MAX_IMPORT_ROWS) return { error: "too_many_rows" };
 
+  const mapping = detectMapping(sheet.headers);
+  const existing = await db
+    .select({
+      id: supporter.id,
+      email: supporter.email,
+      phone: supporter.phone,
+      displayName: supporter.displayName,
+    })
+    .from(supporter);
+
+  const emailToId = new Map<string, string>();
+  const phoneToId = new Map<string, string>();
+  const nameToId = new Map<string, string>();
+  for (const s of existing) {
+    const em = (s.email ?? "").toLowerCase().trim();
+    if (em) emailToId.set(em, s.id);
+    const digits = (s.phone ?? "").replace(/\D/g, "");
+    if (digits.length >= 5) phoneToId.set(digits, s.id);
+    const nm = normalizeLabel(s.displayName);
+    if (nm) nameToId.set(nm, s.id);
+  }
+  const batchEmails = new Set<string>();
+  const batchPhones = new Set<string>();
+  const batchNames = new Set<string>();
+  const previewDuplicates: ImportDuplicate[] = [];
+  const cell = (row: string[], field: ImportField): string => {
+    const idx = mapping[field];
+    if (idx === null) return "";
+    return (row[idx] ?? "").trim();
+  };
+
+  for (let i = 0; i < sheet.rows.length; i++) {
+    const row = sheet.rows[i];
+    const combinedName = [cell(row, "firstName"), cell(row, "lastName")].filter(Boolean).join(" ").trim();
+    const displayName = cell(row, "displayName") || combinedName;
+    const rawEmail = cell(row, "email").toLowerCase();
+    const email = EMAIL_RE.test(rawEmail) ? rawEmail : null;
+    const phoneDigits = cell(row, "phone").replace(/\D/g, "");
+    const nameKey = normalizeLabel(displayName);
+
+    let dupReason: string | null = null;
+    let existingId: string | undefined;
+    if (email && (emailToId.has(email) || batchEmails.has(email))) {
+      dupReason = "email";
+      existingId = emailToId.get(email);
+    } else if (
+      phoneDigits.length >= 5 &&
+      (phoneToId.has(phoneDigits) || batchPhones.has(phoneDigits))
+    ) {
+      dupReason = "phone";
+      existingId = phoneToId.get(phoneDigits);
+    } else if (nameKey.length >= 2 && (nameToId.has(nameKey) || batchNames.has(nameKey))) {
+      dupReason = "name";
+      existingId = nameToId.get(nameKey);
+    }
+    if (dupReason) {
+      previewDuplicates.push({
+        row: i + 1,
+        name: displayName || email || cell(row, "phone") || `#${i + 1}`,
+        reason: dupReason,
+        existingId,
+      });
+      continue;
+    }
+    if (email) batchEmails.add(email);
+    if (phoneDigits.length >= 5) batchPhones.add(phoneDigits);
+    if (nameKey) batchNames.add(nameKey);
+  }
+
   return {
     preview: {
       fileName: file.name,
       headers: sheet.headers,
       rows: sheet.rows,
-      mapping: detectMapping(sheet.headers),
+      mapping,
+      previewDuplicates,
     },
   };
 }

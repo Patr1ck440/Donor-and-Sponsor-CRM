@@ -28,6 +28,8 @@ export interface ImportPreview {
   rows: string[][];
   /** câmp CRM → indexul coloanei din fișier (sau null) */
   mapping: Record<ImportField, number | null>;
+  /** duplicate detectate deja la previzualizare (cu maparea automată) */
+  previewDuplicates: ImportDuplicate[];
 }
 
 export interface ImportDuplicate {

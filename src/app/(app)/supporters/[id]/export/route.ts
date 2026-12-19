@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { audit } from "@/lib/audit";
 import { can } from "@/lib/permissions";
 import { getCurrentUser } from "@/lib/session";
 import { getSupporterGdprExport } from "@/modules/crm/queries";
@@ -40,9 +41,18 @@ export async function GET(
   if (!data) return new Response("Not found", { status: 404 });
 
   const format = (req.nextUrl.searchParams.get("format") ?? "json").toLowerCase();
+  const exportFormat = format === "csv" ? "csv" : "json";
   const stamp = new Date().toISOString().slice(0, 10);
 
-  if (format === "csv") {
+  await audit({
+    userId: user.id,
+    action: "supporter.gdpr_export",
+    entity: "supporter",
+    entityId: id,
+    changes: { format: exportFormat },
+  });
+
+  if (exportFormat === "csv") {
     const out: CsvRow[] = [];
     for (const [k, v] of Object.entries(data)) {
       if (Array.isArray(v)) {

@@ -3,6 +3,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ActionError } from "@/components/crm-action-error";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -252,32 +253,65 @@ export function ImportWizard() {
       {preview && (
         <>
           <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
               <CardTitle className="text-base">
                 {t("import.previewTitle", { count: preview.rows.length })}
               </CardTitle>
+              <Badge
+                className={
+                  preview.previewDuplicates.length > 0
+                    ? "border-destructive/40 bg-destructive/10 text-destructive"
+                    : "text-muted-foreground"
+                }
+              >
+                {t("import.previewDuplicates", { count: preview.previewDuplicates.length })}
+              </Badge>
             </CardHeader>
             <CardContent>
-              <div className="max-h-72 overflow-auto rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      {preview.headers.map((h, i) => (
-                        <TableHead key={`${h}-${i}`}>{h || `#${i + 1}`}</TableHead>
-                      ))}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {preview.rows.slice(0, 10).map((row, i) => (
-                      <TableRow key={i}>
-                        {preview.headers.map((_, j) => (
-                          <TableCell key={j}>{row[j] ?? ""}</TableCell>
-                        ))}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+              {(() => {
+                const dupByRow = new Map(preview.previewDuplicates.map((d) => [d.row, d]));
+                return (
+                  <div className="max-h-72 overflow-auto rounded-md border">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>{t("import.status")}</TableHead>
+                          {preview.headers.map((h, i) => (
+                            <TableHead key={`${h}-${i}`}>{h || `#${i + 1}`}</TableHead>
+                          ))}
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {preview.rows.slice(0, 10).map((row, i) => {
+                          const dup = dupByRow.get(i + 1);
+                          return (
+                            <TableRow key={i} className={dup ? "bg-destructive/5" : ""}>
+                              <TableCell>
+                                {dup ? (
+                                  <Badge className="border-destructive/40 bg-destructive/10 text-destructive whitespace-nowrap">
+                                    {t("import.duplicateBadge", {
+                                      reason: t(
+                                        `import.duplicateReason.${dup.reason}` as "import.duplicateReason.email",
+                                      ),
+                                    })}
+                                  </Badge>
+                                ) : (
+                                  <Badge className="whitespace-nowrap font-normal text-muted-foreground">
+                                    {t("import.readyBadge")}
+                                  </Badge>
+                                )}
+                              </TableCell>
+                              {preview.headers.map((_, j) => (
+                                <TableCell key={j}>{row[j] ?? ""}</TableCell>
+                              ))}
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </div>
+                );
+              })()}
             </CardContent>
           </Card>
           <ImportConfirm
