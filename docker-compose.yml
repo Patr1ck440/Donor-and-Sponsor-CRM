@@ -1,0 +1,70 @@
+# Pornire completă:   docker compose up -d
+# Doar serviciile pentru dezvoltare (app rulează cu `npm run dev`):
+#   docker compose up -d postgres ollama mailpit
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: donorcrm
+      POSTGRES_PASSWORD: donorcrm
+      POSTGRES_DB: donorcrm
+    ports:
+      - "5432:5432"
+    volumes:
+      # Datele stau pe discul PC-ului, în folderul ./data/postgres
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U donorcrm"]
+      interval: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./data/ollama:/root/.ollama
+    # Dacă aveți placă NVIDIA, decomentați:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # UI web
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://donorcrm:donorcrm@postgres:5432/donorcrm
+      OLLAMA_BASE_URL: http://ollama:11434/api
+      SMTP_URL: smtp://mailpit:1025
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["node", "dist/worker.mjs"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://donorcrm:donorcrm@postgres:5432/donorcrm
+      OLLAMA_BASE_URL: http://ollama:11434/api
+      SMTP_URL: smtp://mailpit:1025
+    depends_on:
+      postgres:
+        condition: service_healthy

@@ -1,0 +1,45 @@
+/**
+ * Worker-ul de fundal: rulează abonații la evenimente și joburile programate.
+ * Pornire în dezvoltare: `npm run worker`. În Docker: serviciul `worker`.
+ */
+import "dotenv/config";
+import { getBoss } from "@/lib/queue";
+import { syncBnrRates } from "@/lib/exchange-rates";
+import { allSubscribers } from "@/modules/subscribers";
+
+async function main() {
+  const boss = await getBoss();
+
+  const queues = new Set<string>();
+  for (const s of allSubscribers) {
+    if (queues.has(s.queue)) throw new Error(`Coadă duplicată: ${s.queue}`);
+    queues.add(s.queue);
+    await boss.createQueue(s.queue, { retryLimit: 5, retryBackoff: true });
+    await boss.subscribe(s.event, s.queue);
+    await boss.work(s.queue, async (jobs) => {
+      for (const job of jobs) await s.handle(job.data as never);
+    });
+    console.log(`[worker] ${s.event} → ${s.queue}`);
+  }
+
+  // Curs BNR: zilnic în zilele lucrătoare, după publicare (~13:00).
+  await boss.createQueue("system.bnr-sync");
+  await boss.schedule("system.bnr-sync", "30 13 * * 1-5", null, { tz: "Europe/Bucharest" });
+  await boss.work("system.bnr-sync", async () => {
+    const r = await syncBnrRates();
+    console.log(`[worker] curs BNR ${r.day}: ${r.count} valute`);
+  });
+
+  console.log("[worker] pornit");
+  const stop = async () => {
+    await boss.stop();
+    process.exit(0);
+  };
+  process.on("SIGINT", stop);
+  process.on("SIGTERM", stop);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

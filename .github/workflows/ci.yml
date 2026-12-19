@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: donorcrm
+          POSTGRES_PASSWORD: donorcrm
+          POSTGRES_DB: donorcrm
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U donorcrm" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://donorcrm:donorcrm@localhost:5432/donorcrm
+      BETTER_AUTH_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+      BETTER_AUTH_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Migrările se aplică pe o bază goală
+        run: npm run db:migrate
+      - name: Schema din cod corespunde migrărilor (rulați `npm run db:generate` dacă pică)
+        run: npx drizzle-kit check && npx drizzle-kit generate --name ci-check && git diff --exit-code --stat drizzle
+      - run: npm run build

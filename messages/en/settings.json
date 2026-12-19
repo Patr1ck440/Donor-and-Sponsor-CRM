@@ -1,0 +1,44 @@
+{
+  "title": "Settings",
+  "sections": {
+    "users": "Users and permissions",
+    "general": "General (currency, language)",
+    "ai": "AI",
+    "integrations": "Integrations (Gmail, WhatsApp)"
+  },
+  "users": {
+    "title": "Users and permissions",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "password": "Initial password",
+    "add": "Add user",
+    "admin": "Administrator",
+    "user": "User",
+    "adminHasAll": "Administrators have every permission.",
+    "makeAdmin": "Make administrator",
+    "makeUser": "Make user",
+    "active": "Active",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "you": "you"
+  },
+  "permissions": {
+    "supporters_view": "View supporters",
+    "supporters_edit": "Edit supporters",
+    "donations_view": "View donations",
+    "donations_edit": "Add / edit donations",
+    "data_import": "Import data",
+    "data_export": "Export data",
+    "objectives_view": "View objectives",
+    "objectives_edit": "Edit objectives",
+    "reports_view": "View reports",
+    "ai_use": "Use AI",
+    "ai_settings": "AI settings",
+    "flows_view": "View flows",
+    "flows_edit": "Edit flows",
+    "messages_send": "Send messages",
+    "messages_approve": "Approve messages",
+    "settings_manage": "Manage settings"
+  }
+}

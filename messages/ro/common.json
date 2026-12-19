@@ -1,0 +1,15 @@
+{
+  "appName": "Donor CRM",
+  "nav": {
+    "today": "Azi",
+    "supporters": "Susținători",
+    "objectives": "Obiective",
+    "flows": "Fluxuri",
+    "reports": "Rapoarte",
+    "settings": "Setări"
+  },
+  "actions": { "save": "Salvează", "cancel": "Anulează", "create": "Creează", "logout": "Ieșire" },
+  "language": "Limbă",
+  "comingSoon": "În lucru. Vezi issue-ul #{issue} pe GitHub.",
+  "forbidden": "Nu ai drept de acces la această pagină."
+}
