@@ -5,6 +5,7 @@
 import "dotenv/config";
 import { getBoss } from "@/lib/queue";
 import { syncBnrRates } from "@/lib/exchange-rates";
+import { runDailyReminderRules } from "@/modules/crm/reminders";
 import { allSubscribers } from "@/modules/subscribers";
 
 async function main() {
@@ -28,6 +29,14 @@ async function main() {
   await boss.work("system.bnr-sync", async () => {
     const r = await syncBnrRates();
     console.log(`[worker] curs BNR ${r.day}: ${r.count} valute`);
+  });
+
+  // CRM: regula „fără contact de 90 de zile”, zilnic la 08:00 (ora României).
+  await boss.createQueue("system.crm-reminders");
+  await boss.schedule("system.crm-reminders", "0 8 * * *", null, { tz: "Europe/Bucharest" });
+  await boss.work("system.crm-reminders", async () => {
+    const n = await runDailyReminderRules();
+    console.log(`[worker] remindere CRM automate create: ${n}`);
   });
 
   console.log("[worker] pornit");
