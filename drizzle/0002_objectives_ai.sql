@@ -37,20 +37,9 @@ CREATE TABLE "ai_tag_suggestion" (
 	CONSTRAINT "ai_tag_suggestion_unique" UNIQUE("supporter_id","kind","value")
 );
 --> statement-breakpoint
-CREATE TABLE "supporter_tag" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"supporter_id" uuid NOT NULL,
-	"kind" text NOT NULL,
-	"value" text NOT NULL,
-	"source" text DEFAULT 'ai' NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "supporter_tag_unique" UNIQUE("supporter_id","kind","value")
-);
---> statement-breakpoint
 ALTER TABLE "objective" ADD COLUMN "half_reached_at" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "objective" ADD COLUMN "reached_at" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "board_report" ADD CONSTRAINT "board_report_created_by_user_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "ai_daily_insight" ADD CONSTRAINT "ai_daily_insight_supporter_id_supporter_id_fk" FOREIGN KEY ("supporter_id") REFERENCES "public"."supporter"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "ai_tag_suggestion" ADD CONSTRAINT "ai_tag_suggestion_supporter_id_supporter_id_fk" FOREIGN KEY ("supporter_id") REFERENCES "public"."supporter"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "ai_tag_suggestion" ADD CONSTRAINT "ai_tag_suggestion_decided_by_user_id_fk" FOREIGN KEY ("decided_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "supporter_tag" ADD CONSTRAINT "supporter_tag_supporter_id_supporter_id_fk" FOREIGN KEY ("supporter_id") REFERENCES "public"."supporter"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "ai_tag_suggestion" ADD CONSTRAINT "ai_tag_suggestion_decided_by_user_id_fk" FOREIGN KEY ("decided_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;
