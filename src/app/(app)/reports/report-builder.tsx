@@ -1,5 +1,7 @@
 "use client";
+import Link from "next/link";
 import { useActionState, useState } from "react";
+import { useBackgroundJob } from "@/hooks/use-background-job";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,10 +17,17 @@ export function ReportBuilder({ years }: { years: number[] }) {
   const [kind, setKind] = useState<"monthly" | "quarterly">("monthly");
   const [year, setYear] = useState(now.getFullYear());
   const [period, setPeriod] = useState(now.getMonth() + 1);
-  const [state, formAction, pending] = useActionState<BoardReportState, FormData>(
-    generateBoardReportAction,
+  // Raportul se generează în fundal; când e gata apare un link spre el.
+  const job = useBackgroundJob<{ reportId: string }>("reports.board");
+  const [state, formAction, starting] = useActionState<BoardReportState, FormData>(
+    async (prev, fd) => {
+      const r = await generateBoardReportAction(prev, fd);
+      job.track(r.jobId);
+      return r;
+    },
     {},
   );
+  const pending = starting || job.running;
 
   const switchKind = (next: "monthly" | "quarterly") => {
     setKind(next);
@@ -94,7 +103,20 @@ export function ReportBuilder({ years }: { years: number[] }) {
           <Button type="submit" disabled={pending}>
             {pending ? t("generating") : t("generate")}
           </Button>
-          {state.error && (
+          {job.running && (
+            <p className="text-sm text-muted-foreground sm:col-span-2 lg:col-span-4" role="status">
+              {t("runningInBackground")}
+            </p>
+          )}
+          {job.status === "done" && job.result && (
+            <p className="text-sm sm:col-span-2 lg:col-span-4" role="status">
+              {t("ready")}{" "}
+              <Link href={`/reports/${job.result.reportId}`} className="font-medium text-primary underline">
+                {t("open")}
+              </Link>
+            </p>
+          )}
+          {(state.error || job.status === "failed") && (
             <p className="text-sm text-destructive sm:col-span-2 lg:col-span-4" role="alert">
               {state.error === "invalid" ? t("error") : t("error")}
             </p>

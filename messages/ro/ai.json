@@ -58,7 +58,9 @@
     "reason": "De ce",
     "nextAction": "Ce faci azi",
     "noPermission": "Nu ai dreptul ai.use pentru a vedea analiza AI.",
-    "updated": "Analiza a fost actualizată."
+    "updated": "Analiza a fost actualizată.",
+    "runningInBackground": "Rulează în fundal. Poți merge pe alte pagini; rezultatul apare aici când e gata.",
+    "failed": "Recalcularea a eșuat. Încearcă din nou."
   },
   "tags": {
     "title": "Sugestii etichete AI",

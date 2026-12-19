@@ -110,7 +110,8 @@
         "provider_error": "Modelul AI nu a răspuns; graficul a fost calculat direct din date.",
         "invalid_provider": "Furnizorul AI nu este valid; graficul a fost calculat direct din date."
       },
-      "noPermission": "Nu ai dreptul ai.use pentru a folosi AI-ul. Poți genera rapoarte pentru board."
+      "noPermission": "Nu ai dreptul ai.use pentru a folosi AI-ul. Poți genera rapoarte pentru board.",
+      "runningInBackground": "AI-ul lucrează în fundal. Poți merge pe alte pagini; răspunsul te așteaptă aici."
     },
     "board": {
       "title": "Raport pentru board",
@@ -126,9 +127,11 @@
       "error": "Raportul nu a putut fi generat.",
       "saved": "Rapoarte salvate",
       "empty": "Nu există rapoarte salvate încă.",
-      "open": "Deschide",
+      "open": "Deschide raportul",
       "pdf": "Export PDF",
-      "generated": "Generat la {date}"
+      "generated": "Generat la {date}",
+      "runningInBackground": "Raportul se generează în fundal. Poți merge pe alte pagini între timp.",
+      "ready": "Raportul e gata."
     },
     "view": {
       "back": "Înapoi la rapoarte",

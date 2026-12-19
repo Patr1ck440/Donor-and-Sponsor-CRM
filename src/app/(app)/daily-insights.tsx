@@ -1,9 +1,11 @@
 "use client";
-import { useActionState } from "react";
+import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useBackgroundJob } from "@/hooks/use-background-job";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { refreshDailyInsightsAction, type RefreshInsightsState } from "./daily-actions";
+import { refreshDailyInsightsAction } from "./daily-actions";
 
 export interface DailyInsightView {
   id: string;
@@ -25,10 +27,13 @@ export function DailyInsights({
   locale: "ro" | "en";
 }) {
   const t = useTranslations("ai.daily");
-  const [state, formAction, pending] = useActionState<RefreshInsightsState, FormData>(
-    refreshDailyInsightsAction,
-    {},
-  );
+  const router = useRouter();
+  const [starting, start] = useTransition();
+  // Recalcularea rulează în fundal pe server; la final reîncărcăm doar datele paginii.
+  const job = useBackgroundJob<{ count: number }>("ai.daily-insights", {
+    onDone: () => router.refresh(),
+  });
+  const pending = starting || job.running;
 
   return (
     <Card className="mb-6">
@@ -38,22 +43,36 @@ export function DailyInsights({
             <CardTitle>{t("title")}</CardTitle>
             <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
           </div>
-          <form action={formAction}>
-            <Button type="submit" size="sm" variant="outline" disabled={pending}>
-              {pending ? t("refreshing") : t("refresh")}
-            </Button>
-          </form>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                const { jobId } = await refreshDailyInsightsAction();
+                job.track(jobId);
+              })
+            }
+          >
+            {pending ? t("refreshing") : t("refresh")}
+          </Button>
         </div>
       </CardHeader>
       <CardContent>
-        {state.ok && (
+        {job.running && (
+          <p className="mb-3 text-xs text-muted-foreground" role="status">
+            {t("runningInBackground")}
+          </p>
+        )}
+        {job.status === "done" && (
           <p className="mb-3 text-xs text-primary" role="status">
             {t("updated")}
           </p>
         )}
-        {state.error && (
+        {job.status === "failed" && (
           <p className="mb-3 text-xs text-destructive" role="alert">
-            {state.error}
+            {t("failed")}
           </p>
         )}
         {items.length === 0 ? (

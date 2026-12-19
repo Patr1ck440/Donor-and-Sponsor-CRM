@@ -1,8 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
+import { startJob } from "@/lib/jobs";
 import { can } from "@/lib/permissions";
 import { requirePermission } from "@/lib/session";
 import { acceptTagSuggestion, dismissTagSuggestion } from "@/modules/ai/tagging";
@@ -14,9 +14,11 @@ import {
 } from "@/modules/ai/reports";
 
 export interface AskState {
-  result?: AskReportResult;
+  /** Id-ul operației din fundal; rezultatul (AskReportResult) vine prin useBackgroundJob. */
+  jobId?: string;
   error?: "empty" | "failed";
 }
+export type { AskReportResult };
 
 export async function askReportQuestionAction(
   _prev: AskState,
@@ -29,8 +31,10 @@ export async function askReportQuestionAction(
   if (question.length > 500) return { error: "failed" };
   try {
     const locale = (await getLocale()) === "en" ? "en" : "ro";
-    const result = await answerQuestion({ question, locale, userId: user.id });
-    return { result };
+    const jobId = await startJob("reports.ask", user.id, () =>
+      answerQuestion({ question, locale, userId: user.id }),
+    );
+    return { jobId };
   } catch (err) {
     console.error("[reports] ask:", err);
     return { error: "failed" };
@@ -38,6 +42,8 @@ export async function askReportQuestionAction(
 }
 
 export interface BoardReportState {
+  /** Id-ul operației din fundal; la final rezultatul e `{ reportId }`. */
+  jobId?: string;
   error?: "invalid" | "failed";
 }
 
@@ -60,23 +66,24 @@ export async function generateBoardReportAction(
     period: formData.get("period"),
   });
   if (!parsed.success) return { error: "invalid" };
-  let id: string;
   try {
     const locale = (await getLocale()) === "en" ? "en" : "ro";
-    id = await createBoardReport({
+    const jobId = await startJob("reports.board", user.id, async () => {
+      const reportId = await createBoardReport({
       kind: parsed.data.kind as ReportPeriodKind,
       year: parsed.data.year,
       period: parsed.data.period,
       locale,
       allowAi: can(user, "ai.use"),
       userId: user.id,
+      });
+      return { reportId };
     });
+    return { jobId };
   } catch (err) {
     console.error("[reports] generate:", err);
     return { error: "failed" };
   }
-  revalidatePath("/reports");
-  redirect(`/reports/${id}`);
 }
 
 export async function acceptTagAction(id: string) {

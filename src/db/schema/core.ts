@@ -80,3 +80,23 @@ export const domainEvent = pgTable(
   },
   (t) => [index("domain_event_name_idx").on(t.name, t.createdAt)],
 );
+
+/**
+ * Operații lungi (AI, recalculări) rulate în fundal, ca interfața să rămână liberă.
+ * Pornite și urmărite prin src/lib/jobs.ts + GET /api/jobs/[id].
+ */
+export const backgroundJob = pgTable(
+  "background_job",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").notNull(), // ex. "ai.daily-insights", "reports.board", "reports.ask"
+    /** "running" | "done" | "failed" */
+    status: text("status").notNull().default("running"),
+    result: jsonb("result"),
+    error: text("error"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [index("background_job_kind_idx").on(t.kind, t.createdAt)],
+);

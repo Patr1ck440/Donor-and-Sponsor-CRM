@@ -110,7 +110,8 @@
         "provider_error": "The AI model did not respond; the chart was computed directly from the data.",
         "invalid_provider": "The AI provider is invalid; the chart was computed directly from the data."
       },
-      "noPermission": "You do not have the ai.use permission to use AI. You can still generate board reports."
+      "noPermission": "You do not have the ai.use permission to use AI. You can still generate board reports.",
+      "runningInBackground": "The AI is working in the background. You can use other pages; the answer will be waiting here."
     },
     "board": {
       "title": "Board report",
@@ -126,9 +127,11 @@
       "error": "The report could not be generated.",
       "saved": "Saved reports",
       "empty": "No saved reports yet.",
-      "open": "Open",
+      "open": "Open the report",
       "pdf": "Export PDF",
-      "generated": "Generated on {date}"
+      "generated": "Generated on {date}",
+      "runningInBackground": "The report is being generated in the background. You can use other pages meanwhile.",
+      "ready": "The report is ready."
     },
     "view": {
       "back": "Back to reports",

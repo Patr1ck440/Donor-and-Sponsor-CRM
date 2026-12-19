@@ -1,19 +1,27 @@
 "use client";
 import { useActionState, useState } from "react";
+import { useBackgroundJob } from "@/hooks/use-background-job";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AiChart } from "./ai-chart";
-import { askReportQuestionAction, type AskState } from "./actions";
+import { askReportQuestionAction, type AskReportResult, type AskState } from "./actions";
 
 export function AskAi({ canUseAi }: { canUseAi: boolean }) {
   const t = useTranslations("objectives.reports.ask");
   const [question, setQuestion] = useState("");
-  const [state, formAction, pending] = useActionState<AskState, FormData>(
-    askReportQuestionAction,
+  // Întrebarea rulează în fundal: utilizatorul poate naviga, iar răspunsul îl așteaptă aici.
+  const job = useBackgroundJob<AskReportResult>("reports.ask");
+  const [state, formAction, starting] = useActionState<AskState, FormData>(
+    async (prev, fd) => {
+      const r = await askReportQuestionAction(prev, fd);
+      job.track(r.jobId);
+      return r;
+    },
     {},
   );
+  const pending = starting || job.running;
 
   if (!canUseAi) {
     return (
@@ -29,7 +37,7 @@ export function AskAi({ canUseAi }: { canUseAi: boolean }) {
   }
 
   const examples = [t("example1"), t("example2"), t("example3"), t("example4")];
-  const result = state.result;
+  const result = job.result;
 
   return (
     <Card>
@@ -68,7 +76,12 @@ export function AskAi({ canUseAi }: { canUseAi: boolean }) {
           </div>
         </form>
 
-        {state.error && (
+        {job.running && (
+          <p className="text-sm text-muted-foreground" role="status">
+            {t("runningInBackground")}
+          </p>
+        )}
+        {(state.error || job.status === "failed") && (
           <p className="text-sm text-destructive" role="alert">
             {state.error === "empty" ? t("empty") : t("error")}
           </p>

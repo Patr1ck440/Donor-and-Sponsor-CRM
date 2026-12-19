@@ -58,7 +58,9 @@
     "reason": "Why",
     "nextAction": "What to do today",
     "noPermission": "You do not have the ai.use permission to view the AI analysis.",
-    "updated": "The analysis has been updated."
+    "updated": "The analysis has been updated.",
+    "runningInBackground": "Running in the background. You can use other pages; the result appears here when ready.",
+    "failed": "Recalculation failed. Try again."
   },
   "tags": {
     "title": "AI tag suggestions",

@@ -1,24 +1,17 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { startJob } from "@/lib/jobs";
 import { requirePermission } from "@/lib/session";
 import { generateDailyInsights } from "@/modules/ai/daily-insights";
 
-export interface RefreshInsightsState {
-  ok?: boolean;
-  count?: number;
-  error?: string;
-  updatedAt?: number;
-}
-
-/** Recalculează analiza zilnică AI (risc de pierdere + acțiuni) pentru „Azi”. */
-export async function refreshDailyInsightsAction(): Promise<RefreshInsightsState> {
-  await requirePermission("ai.use");
-  try {
-    const result = await generateDailyInsights();
-    revalidatePath("/");
-    return { ok: true, count: result.count, updatedAt: Date.now() };
-  } catch (err) {
-    console.error("[ai] daily insights refresh:", err);
-    return { error: "failed" };
-  }
+/**
+ * Pornește recalcularea analizei zilnice AI în fundal și întoarce imediat id-ul operației.
+ * Pagina urmărește progresul, iar utilizatorul poate naviga liber între timp.
+ */
+export async function refreshDailyInsightsAction(): Promise<{ jobId: string }> {
+  const user = await requirePermission("ai.use");
+  const jobId = await startJob("ai.daily-insights", user.id, async () => {
+    const r = await generateDailyInsights();
+    return { count: r.count };
+  });
+  return { jobId };
 }
