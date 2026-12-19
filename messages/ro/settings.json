@@ -1,0 +1,44 @@
+{
+  "title": "Setări",
+  "sections": {
+    "users": "Utilizatori și permisiuni",
+    "general": "General (monedă, limbă)",
+    "ai": "AI",
+    "integrations": "Integrări (Gmail, WhatsApp)"
+  },
+  "users": {
+    "title": "Utilizatori și permisiuni",
+    "name": "Nume",
+    "email": "Email",
+    "role": "Rol",
+    "password": "Parolă inițială",
+    "add": "Adaugă utilizator",
+    "admin": "Administrator",
+    "user": "Utilizator",
+    "adminHasAll": "Administratorul are toate drepturile.",
+    "makeAdmin": "Fă administrator",
+    "makeUser": "Fă utilizator",
+    "active": "Activ",
+    "deactivate": "Dezactivează",
+    "activate": "Activează",
+    "you": "tu"
+  },
+  "permissions": {
+    "supporters_view": "Vede susținători",
+    "supporters_edit": "Editează susținători",
+    "donations_view": "Vede donații",
+    "donations_edit": "Adaugă / editează donații",
+    "data_import": "Importă date",
+    "data_export": "Exportă date",
+    "objectives_view": "Vede obiective",
+    "objectives_edit": "Editează obiective",
+    "reports_view": "Vede rapoarte",
+    "ai_use": "Folosește AI",
+    "ai_settings": "Setări AI",
+    "flows_view": "Vede fluxuri",
+    "flows_edit": "Editează fluxuri",
+    "messages_send": "Trimite mesaje",
+    "messages_approve": "Aprobă mesaje",
+    "settings_manage": "Administrează setările"
+  }
+}
