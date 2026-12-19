@@ -2,7 +2,7 @@
  * Cursul oficial BNR (XML public, actualizat zilnic în jurul orei 13:00).
  * Jobul zilnic din worker îl salvează în `exchange_rate`.
  */
-export const BNR_URL = "https://www.bnr.ro/nbrfxrates.xml";
+export const BNR_URL = "https://curs.bnr.ro/nbrfxrates.xml";
 
 export function parseBnrXml(xml: string): { day: string; rates: Record<string, number> } {
   const day = /<Cube date="([\d-]+)"/.exec(xml)?.[1];
