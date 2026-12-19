@@ -1,8 +1,17 @@
-import type { Subscriber } from "@/lib/events/subscriber";
+import { subscriber, type Subscriber } from "@/lib/events/subscriber";
+import { createThankYouReminder } from "./reminders";
 
 /**
- * Abonații modulului CRM (partea 2). Exemple de adăugat:
- * - "donation.created" → actualizează supporter.last_contact_at, creează reminder de mulțumire la 48h
- * - "message.sent" → scrie o activitate în timeline (dacă nu o scrie deja partea 4)
+ * Abonații modulului CRM (partea 2):
+ * - `donation.created` → reminder de mulțumire la 48h (dacă nu există deja unul deschis).
+ * Mesajele trimise automat de partea 4 sunt scrise direct în `activity` de către fluxuri.
  */
-export const crmSubscribers: Subscriber[] = [];
+export const crmSubscribers: Subscriber[] = [
+  subscriber({
+    queue: "crm.thank-you-reminder-48h",
+    event: "donation.created",
+    handle: async (payload) => {
+      await createThankYouReminder(payload.donationId, payload.supporterId);
+    },
+  }),
+];
