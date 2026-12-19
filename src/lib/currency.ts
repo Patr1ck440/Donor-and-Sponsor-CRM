@@ -4,6 +4,7 @@
  */
 export const COMMON_CURRENCIES = ["RON", "EUR", "USD", "GBP", "CHF", "HUF", "MDL"] as const;
 export const DEFAULT_BASE_CURRENCY = "RON";
+export const DEFAULT_ENABLED_CURRENCIES = ["RON", "EUR", "USD"] as const;
 
 /** Rates: cod valută → câți RON valorează o unitate. RON = 1. */
 export type RonRates = Record<string, number>;

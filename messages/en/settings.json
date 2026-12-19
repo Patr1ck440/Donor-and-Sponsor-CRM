@@ -3,6 +3,7 @@
   "sections": {
     "users": "Users and permissions",
     "general": "General (currency, language)",
+    "audit": "Audit log",
     "ai": "AI",
     "integrations": "Integrations (Gmail, WhatsApp)"
   },
@@ -21,7 +22,87 @@
     "active": "Active",
     "deactivate": "Deactivate",
     "activate": "Activate",
-    "you": "you"
+    "you": "you",
+    "resetPassword": "Reset password",
+    "newPassword": "New password",
+    "resetSuccess": "Password has been reset.",
+    "cancel": "Cancel",
+    "errors": {
+      "lastAdmin": "The last active administrator cannot be demoted or deactivated.",
+      "cannotChangeOwnRole": "You cannot change your own role.",
+      "cannotDeactivateSelf": "You cannot deactivate yourself.",
+      "unknownPermission": "Unknown permission.",
+      "userNotFound": "The user does not exist.",
+      "passwordTooShort": "The password must be at least 8 characters long.",
+      "resetSelfForbidden": "Use the “My account” page to change your own password.",
+      "generic": "The operation could not be completed."
+    }
+  },
+  "general": {
+    "title": "General settings",
+    "currencyAndLocale": "Currency and language",
+    "baseCurrency": "Base currency",
+    "baseCurrencyHint": "Totals and report amounts are shown in this currency.",
+    "enabledCurrencies": "Active currencies for donations",
+    "enabledCurrenciesHint": "Currencies users can choose for a donation. The base currency is always active.",
+    "defaultLocale": "Default language for new accounts",
+    "defaultLocaleHint": "Applied when a new account is created; each user can change their language afterwards.",
+    "localeRo": "Română",
+    "localeEn": "English",
+    "save": "Save settings",
+    "saved": "Settings have been saved.",
+    "bnrTitle": "BNR exchange rate",
+    "lastRate": "Latest available exchange rate date",
+    "never": "No exchange rate yet",
+    "syncBnr": "Update BNR exchange rate now",
+    "syncing": "Updating...",
+    "bnrSynced": "The BNR exchange rate has been updated.",
+    "errors": {
+      "baseCurrencyLocked": "The base currency cannot be changed once donations exist.",
+      "invalidCurrency": "The currency code is not valid.",
+      "invalidLocale": "The selected language is not valid.",
+      "bnrSyncFailed": "The BNR exchange rate could not be updated. Check the internet connection.",
+      "generic": "Settings could not be saved."
+    }
+  },
+  "account": {
+    "title": "My account",
+    "profile": "Account details",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "roleAdmin": "Administrator",
+    "roleUser": "User",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "submit": "Change password",
+    "success": "Password has been changed.",
+    "errors": {
+      "wrongCurrentPassword": "The current password is wrong.",
+      "passwordTooShort": "The password must be at least 8 characters long.",
+      "passwordMismatch": "The new passwords do not match.",
+      "passwordSame": "The new password must be different from the current one.",
+      "generic": "The password could not be changed."
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "description": "Latest recorded changes: who, what action, on what entity and when.",
+    "filterUser": "User",
+    "filterEntity": "Entity",
+    "all": "All",
+    "system": "System",
+    "filter": "Filter",
+    "reset": "Reset filters",
+    "when": "When",
+    "user": "Who",
+    "action": "Action",
+    "entity": "On what",
+    "details": "Changes",
+    "changes": "Show changes",
+    "empty": "No entries."
   },
   "permissions": {
     "supporters_view": "View supporters",

@@ -3,6 +3,7 @@
   "sections": {
     "users": "Utilizatori și permisiuni",
     "general": "General (monedă, limbă)",
+    "audit": "Jurnal de audit",
     "ai": "AI",
     "integrations": "Integrări (Gmail, WhatsApp)"
   },
@@ -21,7 +22,87 @@
     "active": "Activ",
     "deactivate": "Dezactivează",
     "activate": "Activează",
-    "you": "tu"
+    "you": "tu",
+    "resetPassword": "Resetează parola",
+    "newPassword": "Parolă nouă",
+    "resetSuccess": "Parola a fost resetată.",
+    "cancel": "Anulează",
+    "errors": {
+      "lastAdmin": "Ultimul administrator activ nu poate fi retrogradat sau dezactivat.",
+      "cannotChangeOwnRole": "Nu îți poți schimba singur rolul.",
+      "cannotDeactivateSelf": "Nu te poți dezactiva singur.",
+      "unknownPermission": "Permisiune necunoscută.",
+      "userNotFound": "Utilizatorul nu există.",
+      "passwordTooShort": "Parola trebuie să aibă cel puțin 8 caractere.",
+      "resetSelfForbidden": "Folosește pagina „Contul meu” pentru a-ți schimba propria parolă.",
+      "generic": "Operațiunea nu a putut fi finalizată."
+    }
+  },
+  "general": {
+    "title": "Setări generale",
+    "currencyAndLocale": "Monedă și limbă",
+    "baseCurrency": "Monedă de bază",
+    "baseCurrencyHint": "Totalurile și sumele din rapoarte se afișează în această monedă.",
+    "enabledCurrencies": "Monede active pentru donații",
+    "enabledCurrenciesHint": "Monedele pe care utilizatorii le pot alege la o donație. Moneda de bază este mereu activă.",
+    "defaultLocale": "Limba implicită pentru conturi noi",
+    "defaultLocaleHint": "Se aplică la crearea unui cont nou; fiecare utilizator își poate schimba apoi limba.",
+    "localeRo": "Română",
+    "localeEn": "English",
+    "save": "Salvează setările",
+    "saved": "Setările au fost salvate.",
+    "bnrTitle": "Cursul BNR",
+    "lastRate": "Ultima dată de curs disponibilă",
+    "never": "Niciun curs încă",
+    "syncBnr": "Actualizează cursul BNR acum",
+    "syncing": "Se actualizează...",
+    "bnrSynced": "Cursul BNR a fost actualizat.",
+    "errors": {
+      "baseCurrencyLocked": "Moneda de bază nu poate fi schimbată după ce există donații înregistrate.",
+      "invalidCurrency": "Codul monedei nu este valid.",
+      "invalidLocale": "Limba selectată nu este validă.",
+      "bnrSyncFailed": "Cursul BNR nu a putut fi actualizat. Verifică conexiunea la internet.",
+      "generic": "Setările nu au putut fi salvate."
+    }
+  },
+  "account": {
+    "title": "Contul meu",
+    "profile": "Datele contului",
+    "name": "Nume",
+    "email": "Email",
+    "role": "Rol",
+    "roleAdmin": "Administrator",
+    "roleUser": "Utilizator",
+    "changePassword": "Schimbă parola",
+    "currentPassword": "Parola actuală",
+    "newPassword": "Parola nouă",
+    "confirmPassword": "Confirmă parola nouă",
+    "submit": "Schimbă parola",
+    "success": "Parola a fost schimbată.",
+    "errors": {
+      "wrongCurrentPassword": "Parola actuală este greșită.",
+      "passwordTooShort": "Parola trebuie să aibă cel puțin 8 caractere.",
+      "passwordMismatch": "Parolele noi nu coincid.",
+      "passwordSame": "Parola nouă trebuie să fie diferită de cea actuală.",
+      "generic": "Parola nu a putut fi schimbată."
+    }
+  },
+  "audit": {
+    "title": "Jurnal de audit",
+    "description": "Ultimele modificări înregistrate: cine, ce acțiune, pe ce entitate și când.",
+    "filterUser": "Utilizator",
+    "filterEntity": "Entitate",
+    "all": "Toți",
+    "system": "Sistem",
+    "filter": "Filtrează",
+    "reset": "Resetează filtrele",
+    "when": "Când",
+    "user": "Cine",
+    "action": "Acțiune",
+    "entity": "Pe ce",
+    "details": "Modificări",
+    "changes": "Vezi modificările",
+    "empty": "Nu există înregistrări."
   },
   "permissions": {
     "supporters_view": "Vede susținători",

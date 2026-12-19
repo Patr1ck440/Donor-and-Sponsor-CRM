@@ -1,12 +1,38 @@
-import { and, desc, eq, lte } from "drizzle-orm";
+import { and, desc, eq, lte, max } from "drizzle-orm";
 import { db } from "@/db";
-import { exchangeRate, setting } from "@/db/schema";
+import { exchangeRate } from "@/db/schema";
 import { fetchBnrRates } from "./bnr";
-import { convert, crossRate, DEFAULT_BASE_CURRENCY } from "./currency";
+import {
+  convert,
+  crossRate,
+  DEFAULT_BASE_CURRENCY,
+  DEFAULT_ENABLED_CURRENCIES,
+} from "./currency";
+import { getSetting, SETTING_KEYS } from "./settings";
+
+const CURRENCY_CODE = /^[A-Z]{3}$/;
 
 export async function getBaseCurrency(): Promise<string> {
-  const row = await db.query.setting.findFirst({ where: eq(setting.key, "currency.base") });
-  return typeof row?.value === "string" ? row.value : DEFAULT_BASE_CURRENCY;
+  const value = await getSetting<string>(SETTING_KEYS.baseCurrency, DEFAULT_BASE_CURRENCY);
+  return typeof value === "string" && CURRENCY_CODE.test(value) ? value : DEFAULT_BASE_CURRENCY;
+}
+
+/** Monedele pe care utilizatorii le pot alege la o donație. Moneda de bază e mereu inclusă. */
+export async function getEnabledCurrencies(): Promise<string[]> {
+  const raw = await getSetting<unknown>(SETTING_KEYS.enabledCurrencies, DEFAULT_ENABLED_CURRENCIES);
+  const base = await getBaseCurrency();
+  const source = Array.isArray(raw) ? raw : DEFAULT_ENABLED_CURRENCIES;
+  const list = source
+    .filter((v): v is string => typeof v === "string")
+    .map((v) => v.trim().toUpperCase())
+    .filter((v) => CURRENCY_CODE.test(v));
+  return Array.from(new Set([...list, base]));
+}
+
+/** Ultima zi pentru care avem cursuri în baza de date (null dacă nu există niciun curs). */
+export async function getLastRateDay(): Promise<string | null> {
+  const [row] = await db.select({ day: max(exchangeRate.day) }).from(exchangeRate);
+  return row?.day ?? null;
 }
 
 /** Cursul în RON al unei valute la o zi (ultimul curs publicat până la acea zi). */

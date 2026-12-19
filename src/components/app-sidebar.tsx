@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   Settings,
   Target,
+  User,
   Users,
   Workflow,
   BarChart3,
@@ -13,7 +14,14 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type NavKey = "today" | "supporters" | "objectives" | "flows" | "reports" | "settings";
+export type NavKey =
+  | "today"
+  | "supporters"
+  | "objectives"
+  | "flows"
+  | "reports"
+  | "settings"
+  | "account";
 
 const ITEMS: Record<NavKey, { href: string; icon: LucideIcon }> = {
   today: { href: "/", icon: CalendarCheck },
@@ -22,6 +30,7 @@ const ITEMS: Record<NavKey, { href: string; icon: LucideIcon }> = {
   flows: { href: "/flows", icon: Workflow },
   reports: { href: "/reports", icon: BarChart3 },
   settings: { href: "/settings", icon: Settings },
+  account: { href: "/account", icon: User },
 };
 
 /** Meniul lateral. Elementele vizibile sunt decise pe server, după drepturile utilizatorului. */

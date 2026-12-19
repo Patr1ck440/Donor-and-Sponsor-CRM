@@ -16,7 +16,7 @@ export function parseBnrXml(xml: string): { day: string; rates: Record<string, n
 }
 
 export async function fetchBnrRates() {
-  const res = await fetch(BNR_URL);
+  const res = await fetch(BNR_URL, { signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`BNR a răspuns ${res.status}`);
   return parseBnrXml(await res.text());
 }

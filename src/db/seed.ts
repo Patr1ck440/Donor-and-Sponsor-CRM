@@ -6,7 +6,9 @@ import "dotenv/config";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { category, setting, user } from "@/db/schema";
+import { DEFAULT_ENABLED_CURRENCIES } from "@/lib/currency";
 import { syncBnrRates } from "@/lib/exchange-rates";
+import { SETTING_KEYS } from "@/lib/settings";
 import { createUserWithPassword } from "@/lib/users";
 
 async function main() {
@@ -32,7 +34,14 @@ async function main() {
     ])
     .onConflictDoNothing();
 
-  await db.insert(setting).values({ key: "currency.base", value: "RON" }).onConflictDoNothing();
+  await db
+    .insert(setting)
+    .values([
+      { key: SETTING_KEYS.baseCurrency, value: "RON" },
+      { key: SETTING_KEYS.enabledCurrencies, value: [...DEFAULT_ENABLED_CURRENCIES] },
+      { key: SETTING_KEYS.defaultLocale, value: "ro" },
+    ])
+    .onConflictDoNothing();
 
   try {
     const r = await syncBnrRates();

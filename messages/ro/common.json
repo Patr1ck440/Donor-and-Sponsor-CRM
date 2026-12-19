@@ -6,7 +6,8 @@
     "objectives": "Obiective",
     "flows": "Fluxuri",
     "reports": "Rapoarte",
-    "settings": "Setări"
+    "settings": "Setări",
+    "account": "Contul meu"
   },
   "actions": { "save": "Salvează", "cancel": "Anulează", "create": "Creează", "logout": "Ieșire" },
   "language": "Limbă",
