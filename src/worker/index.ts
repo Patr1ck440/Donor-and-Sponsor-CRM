@@ -6,6 +6,7 @@ import "dotenv/config";
 import { getBoss } from "@/lib/queue";
 import { syncBnrRates } from "@/lib/exchange-rates";
 import { runDailyReminderRules } from "@/modules/crm/reminders";
+import { registerAiJobs } from "@/modules/ai/jobs";
 import { allSubscribers } from "@/modules/subscribers";
 
 async function main() {
@@ -38,6 +39,8 @@ async function main() {
     const n = await runDailyReminderRules();
     console.log(`[worker] remindere CRM automate create: ${n}`);
   });
+  // Joburi AI în fundal (partea 3): risc de pierdere + next best action, zilnic.
+  await registerAiJobs(boss);
 
   console.log("[worker] pornit");
   const stop = async () => {

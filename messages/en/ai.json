@@ -1,1 +1,75 @@
-{ "settings": { "title": "AI" } }
+{
+  "settings": {
+    "title": "AI settings",
+    "description": "Choose the AI provider and model. By default everything runs locally with Ollama and no data leaves the PC.",
+    "providerSection": "Provider and model",
+    "securitySection": "API key and privacy",
+    "logsTitle": "Latest AI calls",
+    "logsEmpty": "No AI calls yet.",
+    "provider": "Provider",
+    "providerOllama": "Ollama (local, default)",
+    "providerAnthropic": "Anthropic (API key)",
+    "providerOpenai": "OpenAI (API key)",
+    "model": "Model",
+    "modelHint": "e.g. llama3.1:8b for Ollama, claude-sonnet-5-5 for Anthropic",
+    "apiKey": "API key",
+    "apiKeySaved": "Key saved encrypted: {masked}",
+    "apiKeyEnv": "The API key from the .env file is being used.",
+    "apiKeyMissing": "There is no API key saved or in .env.",
+    "apiKeyPlaceholder": "Enter the API key (leave empty to keep the saved key)",
+    "apiKeyStoredEncrypted": "The key is stored encrypted in the database, not in .env.",
+    "apiKeyNotNeeded": "Ollama runs locally and does not need an API key.",
+    "removeKey": "Remove saved key",
+    "strictLocal": "Strict local mode",
+    "strictLocalHint": "Blocks every external call (Anthropic / OpenAI), even if an API key exists. Data stays on this PC.",
+    "save": "Save settings",
+    "saved": "Settings have been saved.",
+    "test": "Test",
+    "testing": "Testing...",
+    "testOk": "Model reply: {reply}",
+    "testError": "Test failed: {error}",
+    "saveError": "Saving failed: {error}",
+    "saving": "Saving...",
+    "externalNote": "The external API key receives only the necessary fields (no email or phone), and every call is marked as external in the log.",
+    "columns": {
+      "provider": "Provider",
+      "model": "Model",
+      "purpose": "Purpose",
+      "external": "External",
+      "tokens": "Tokens (in/out)",
+      "date": "Date"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "errors": {
+      "strict_local": "Strict local mode is active: external calls are blocked.",
+      "missing_api_key": "The API key for the selected provider is missing.",
+      "provider_error": "The model did not respond. Check that Ollama is running and the model is downloaded.",
+      "invalid_provider": "Invalid AI provider."
+    }
+  },
+  "daily": {
+    "title": "Churn risk and actions for today",
+    "subtitle": "Daily AI analysis: who is likely to stop donating, why, and who to call today.",
+    "refresh": "Recalculate",
+    "refreshing": "Recalculating...",
+    "empty": "No insights for today yet. Run the worker or press Recalculate.",
+    "risk": "Risk {score}%",
+    "reason": "Why",
+    "nextAction": "What to do today",
+    "noPermission": "You do not have the ai.use permission to view the AI analysis.",
+    "updated": "The analysis has been updated."
+  },
+  "tags": {
+    "title": "AI tag suggestions",
+    "subtitle": "Proposed automatically after import; accept or dismiss each tag.",
+    "empty": "No pending suggestions.",
+    "accept": "Accept",
+    "dismiss": "Dismiss",
+    "kinds": {
+      "industry": "Industry",
+      "city": "City",
+      "interest": "Interest"
+    }
+  }
+}

@@ -6,9 +6,9 @@
  */
 import "dotenv/config";
 import { createHash } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { activity, category, donation, exchangeRate, setting, supporter, user } from "@/db/schema";
+import { activity, category, donation, exchangeRate, objective, setting, supporter, user } from "@/db/schema";
 import { convert, crossRate, round2 } from "@/lib/currency";
 import { getBaseCurrency, getRonRate } from "@/lib/exchange-rates";
 
@@ -454,8 +454,59 @@ async function main() {
     }
   }
 
+  // Obiective pe categorii (partea 3): anul curent și următorul, calculate din donațiile demo.
+  const currentYear = new Date().getFullYear();
+  const nextYear = currentYear + 1;
+  const raisedRows = await db
+    .select({
+      categoryId: supporter.categoryId,
+      raised: sql<string>`coalesce(sum(${donation.amountBase}), 0)::text`,
+      supporters: sql<number>`count(distinct ${donation.supporterId})::int`,
+    })
+    .from(donation)
+    .innerJoin(supporter, eq(donation.supporterId, supporter.id))
+    .where(
+      and(
+        gte(donation.receivedOn, `${currentYear}-01-01`),
+        lte(donation.receivedOn, `${currentYear}-12-31`),
+      ),
+    )
+    .groupBy(supporter.categoryId);
+  const raisedByCategory = new Map(
+    raisedRows
+      .filter((r): r is typeof r & { categoryId: string } => Boolean(r.categoryId))
+      .map((r) => [r.categoryId, { raised: Number(r.raised), supporters: Number(r.supporters) }]),
+  );
+  const roundTarget = (value: number) => Math.max(1_000, Math.round(value / 500) * 500);
+  for (const c of CATEGORIES) {
+    const categoryId = categoryByKey.get(c.key);
+    if (!categoryId) continue;
+    const current = raisedByCategory.get(categoryId) ?? { raised: 0, supporters: 0 };
+    const targetNow = roundTarget(current.raised > 0 ? current.raised * 1.25 : 5_000);
+    const targetNext = roundTarget(Math.max(targetNow, current.raised) * 1.2 + 5_000);
+    await db
+      .insert(objective)
+      .values([
+        {
+          categoryId,
+          year: currentYear,
+          targetAmount: targetNow.toFixed(2),
+          targetSupporters: Math.max(2, Math.ceil(current.supporters * 1.3)),
+          notes: `Obiectiv demo ${currentYear}`,
+        },
+        {
+          categoryId,
+          year: nextYear,
+          targetAmount: targetNext.toFixed(2),
+          targetSupporters: Math.max(4, Math.ceil(current.supporters * 1.3) + 2),
+          notes: `Obiectiv demo ${nextYear}`,
+        },
+      ])
+      .onConflictDoNothing();
+  }
+
   console.log(
-    `Demo: ${supporters.length} susținători, ${donations.length} donații (RON/EUR, 2025–2026), ${activityIndex} activități.`,
+    `Demo: ${supporters.length} susținători, ${donations.length} donații (RON/EUR, 2025–2026), ${activityIndex} activități, obiective ${currentYear}/${nextYear}.`,
   );
   process.exit(0);
 }

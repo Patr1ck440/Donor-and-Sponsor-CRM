@@ -1,1 +1,75 @@
-{ "settings": { "title": "AI" } }
+{
+  "settings": {
+    "title": "Setări AI",
+    "description": "Alege furnizorul și modelul AI. Implicit totul rulează local cu Ollama, iar datele nu părăsesc PC-ul.",
+    "providerSection": "Furnizor și model",
+    "securitySection": "Cheie API și confidențialitate",
+    "logsTitle": "Ultimele apeluri AI",
+    "logsEmpty": "Nu există apeluri AI încă.",
+    "provider": "Furnizor",
+    "providerOllama": "Ollama (local, implicit)",
+    "providerAnthropic": "Anthropic (cheie API)",
+    "providerOpenai": "OpenAI (cheie API)",
+    "model": "Model",
+    "modelHint": "ex. llama3.1:8b pentru Ollama, claude-sonnet-5-5 pentru Anthropic",
+    "apiKey": "Cheie API",
+    "apiKeySaved": "Cheie salvată criptat: {masked}",
+    "apiKeyEnv": "Se folosește cheia API din fișierul .env.",
+    "apiKeyMissing": "Nu există nicio cheie API salvată sau în .env.",
+    "apiKeyPlaceholder": "Introdu cheia API (lasă gol pentru a păstra cheia salvată)",
+    "apiKeyStoredEncrypted": "Cheia este salvată criptat în baza de date, nu în .env.",
+    "apiKeyNotNeeded": "Ollama rulează local și nu are nevoie de cheie API.",
+    "removeKey": "Șterge cheia salvată",
+    "strictLocal": "Mod strict local",
+    "strictLocalHint": "Blochează orice apel extern (Anthropic / OpenAI), chiar dacă există o cheie API. Datele rămân pe acest PC.",
+    "save": "Salvează setările",
+    "saved": "Setările au fost salvate.",
+    "test": "Testează",
+    "testing": "Se testează...",
+    "testOk": "Răspunsul modelului: {reply}",
+    "testError": "Testul a eșuat: {error}",
+    "saveError": "Salvarea a eșuat: {error}",
+    "saving": "Se salvează...",
+    "externalNote": "Cheia API externă primește doar câmpurile necesare (fără email sau telefon), iar fiecare apel este marcat ca extern în jurnal.",
+    "columns": {
+      "provider": "Furnizor",
+      "model": "Model",
+      "purpose": "Scop",
+      "external": "Extern",
+      "tokens": "Tokeni (in/out)",
+      "date": "Data"
+    },
+    "yes": "Da",
+    "no": "Nu",
+    "errors": {
+      "strict_local": "Modul strict local este activ: apelurile externe sunt blocate.",
+      "missing_api_key": "Lipsește cheia API pentru furnizorul ales.",
+      "provider_error": "Modelul nu a răspuns. Verifică dacă Ollama rulează și dacă modelul este descărcat.",
+      "invalid_provider": "Furnizor AI invalid."
+    }
+  },
+  "daily": {
+    "title": "Risc de pierdere și acțiuni pentru azi",
+    "subtitle": "Analiza AI zilnică: cine probabil nu mai donează, de ce și pe cine să suni azi.",
+    "refresh": "Recalculează",
+    "refreshing": "Se recalculează...",
+    "empty": "Nu există analize pentru azi încă. Rulează worker-ul sau apasă Recalculează.",
+    "risk": "Risc {score}%",
+    "reason": "De ce",
+    "nextAction": "Ce faci azi",
+    "noPermission": "Nu ai dreptul ai.use pentru a vedea analiza AI.",
+    "updated": "Analiza a fost actualizată."
+  },
+  "tags": {
+    "title": "Sugestii etichete AI",
+    "subtitle": "Propuse automat după import; confirmă sau respinge fiecare etichetă.",
+    "empty": "Nu există sugestii în așteptare.",
+    "accept": "Acceptă",
+    "dismiss": "Respinge",
+    "kinds": {
+      "industry": "Industrie",
+      "city": "Oraș",
+      "interest": "Interes"
+    }
+  }
+}

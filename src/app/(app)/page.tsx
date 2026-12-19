@@ -14,6 +14,8 @@ import {
 import { addDaysIso, todayIso } from "@/modules/crm/dates";
 import { formatCrmDate } from "@/modules/crm/format";
 import { listTodayReminders } from "@/modules/crm/queries";
+import { getDailyInsights, todayDay } from "@/modules/ai/daily-insights";
+import { DailyInsights } from "./daily-insights";
 
 export default async function TodayPage() {
   const me = await requireUser();
@@ -22,6 +24,8 @@ export default async function TodayPage() {
   const today = todayIso();
   const reminders = await listTodayReminders(today);
   const canEdit = can(me, "supporters.edit");
+  const canUseAi = can(me, "ai.use");
+  const insights = canUseAi ? await getDailyInsights(todayDay()) : [];
 
   return (
     <>
@@ -37,6 +41,21 @@ export default async function TodayPage() {
       </PageHeader>
       <p className="-mt-4 mb-6 text-sm text-muted-foreground">{t("today.subtitle")}</p>
 
+      {canUseAi && (
+        <DailyInsights
+          items={insights.map((i) => ({
+            id: i.id,
+            supporterId: i.supporterId,
+            displayName: i.displayName,
+            riskScore: i.riskScore,
+            reasonRo: i.reasonRo,
+            reasonEn: i.reasonEn,
+            nextActionRo: i.nextActionRo,
+            nextActionEn: i.nextActionEn,
+          }))}
+          locale={me.locale}
+        />
+      )}
       <Card>
         <CardHeader>
           <CardTitle className="text-base">
