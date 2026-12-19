@@ -4,6 +4,7 @@ import { AppSidebar, type NavKey } from "@/components/app-sidebar";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { PageTransition, ScrollReveal } from "@/components/motion";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { GuidedTour } from "@/components/guided-tour";
 import { Button } from "@/components/ui/button";
 import { can } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
@@ -44,7 +45,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
         <AppSidebar items={nav} />
         <div className="mt-auto flex flex-col gap-3 px-2">
-          <div className="flex items-center justify-between">
+          <GuidedTour />
+          <div className="flex items-center justify-between" data-tour="prefs">
             <LocaleSwitcher />
             <ThemeToggle />
           </div>

@@ -74,7 +74,7 @@ export default async function Page({
       <p className="mb-6 text-sm text-muted-foreground">{t("subtitle")}</p>
 
       {chartRows.length > 0 && (
-        <Card className="mb-6">
+        <Card className="mb-6" data-tour="objectives">
           <CardHeader>
             <CardTitle>{t("chart.progressTitle", { year })}</CardTitle>
           </CardHeader>

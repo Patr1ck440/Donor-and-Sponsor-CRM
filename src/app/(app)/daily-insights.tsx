@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -36,7 +37,7 @@ export function DailyInsights({
   const pending = starting || job.running;
 
   return (
-    <Card className="mb-6">
+    <Card className="mb-6" data-tour="insights">
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
@@ -82,7 +83,13 @@ export function DailyInsights({
             {items.map((item) => (
               <li key={item.id} className="rounded-md border p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-medium">{item.displayName}</span>
+                  <Link
+                    href={`/supporters/${item.supporterId}`}
+                    className="font-medium hover:text-primary hover:underline"
+                    data-tour="risk-link"
+                  >
+                    {item.displayName}
+                  </Link>
                   <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
                     {t("risk", { score: item.riskScore })}
                   </span>

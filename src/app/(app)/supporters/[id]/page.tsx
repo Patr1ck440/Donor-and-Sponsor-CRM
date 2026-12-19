@@ -170,6 +170,7 @@ export default async function SupporterPage({ params }: { params: Promise<{ id: 
               : "border-warm/40 bg-warm/10",
           )}
           role="note"
+          data-tour="risk"
         >
           <div className="flex shrink-0 items-center gap-2">
             <span

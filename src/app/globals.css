@@ -183,3 +183,18 @@
     transform: none;
   }
 }
+
+/* Tur ghidat */
+.tour-card {
+  animation: fade-up 0.25s ease-out both;
+}
+.tour-highlight {
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-card,
+  .tour-highlight {
+    animation: none;
+    transition: none;
+  }
+}

@@ -183,7 +183,7 @@ export default async function Page() {
         </Card>
       )}
 
-      <h2 className="mb-1 text-xl font-semibold">{t("yourFlows")}</h2>
+      <h2 className="mb-1 text-xl font-semibold" data-tour="flows">{t("yourFlows")}</h2>
       <p className="mb-4 text-sm text-muted-foreground">{t("yourFlowsHint")}</p>
       <div className="mb-10 grid gap-4 lg:grid-cols-2">
         {flows.length === 0 && <p className="text-sm text-muted-foreground">{t("noFlows")}</p>}

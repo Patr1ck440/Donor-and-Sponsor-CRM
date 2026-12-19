@@ -40,7 +40,7 @@ export function AskAi({ canUseAi }: { canUseAi: boolean }) {
   const result = job.result;
 
   return (
-    <Card>
+    <Card data-tour="ask-ai">
       <CardHeader>
         <CardTitle>{t("title")}</CardTitle>
         <p className="text-sm text-muted-foreground">{t("hint")}</p>

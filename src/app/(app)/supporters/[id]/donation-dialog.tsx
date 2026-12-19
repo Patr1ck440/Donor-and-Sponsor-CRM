@@ -129,7 +129,9 @@ export function AddDonationDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm">{t("supporters.detail.addDonation")}</Button>
+        <Button size="sm" data-tour="add-donation">
+          {t("supporters.detail.addDonation")}
+        </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>

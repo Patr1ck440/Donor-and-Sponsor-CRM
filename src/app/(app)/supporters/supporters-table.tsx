@@ -91,6 +91,7 @@ export function SupportersTable({
             <div className="flex flex-col">
               <Link
                 href={`/supporters/${r.id}`}
+                data-tour="supporter-link"
                 className="font-medium text-primary hover:underline"
               >
                 {r.displayName}

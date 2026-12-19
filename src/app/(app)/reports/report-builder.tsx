@@ -51,7 +51,7 @@ export function ReportBuilder({ years }: { years: number[] }) {
   );
 
   return (
-    <Card>
+    <Card data-tour="board-pdf">
       <CardHeader>
         <CardTitle>{t("title")}</CardTitle>
         <p className="text-sm text-muted-foreground">{t("hint")}</p>

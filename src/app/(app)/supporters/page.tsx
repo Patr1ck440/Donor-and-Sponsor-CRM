@@ -111,6 +111,7 @@ export default async function Page({
                 id="q"
                 name="q"
                 type="search"
+                data-tour="search"
                 defaultValue={query.q}
                 placeholder={t("supporters.searchPlaceholder")}
               />
