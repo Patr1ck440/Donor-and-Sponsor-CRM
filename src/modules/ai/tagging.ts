@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { aiTagSuggestion, supporter, supporterTag } from "@/db/schema";
+import { aiTagSuggestion, supporter, supporterTag, tag } from "@/db/schema";
 import { askAi } from "@/lib/ai";
 import { audit } from "@/lib/audit";
 import { parseJsonLoose } from "./parse";
@@ -196,15 +196,20 @@ export async function acceptTagSuggestion(id: string, userId: string) {
     .where(and(eq(aiTagSuggestion.id, id), eq(aiTagSuggestion.status, "pending")))
     .limit(1);
   if (!suggestion) return null;
-  await db
-    .insert(supporterTag)
-    .values({
-      supporterId: suggestion.supporterId,
-      kind: suggestion.kind,
-      value: suggestion.value,
-      source: "ai",
-    })
-    .onConflictDoNothing();
+  // Tagurile sunt ale CRM-ului (partea 2): creăm tagul dacă lipsește și îl legăm de susținător.
+  const group = (["industry", "city", "interest"] as const).find((g) => g === suggestion.kind) ?? "interest";
+  await db.insert(tag).values({ name: suggestion.value, group }).onConflictDoNothing();
+  const [savedTag] = await db
+    .select({ id: tag.id })
+    .from(tag)
+    .where(and(eq(tag.name, suggestion.value), eq(tag.group, group)))
+    .limit(1);
+  if (savedTag) {
+    await db
+      .insert(supporterTag)
+      .values({ supporterId: suggestion.supporterId, tagId: savedTag.id })
+      .onConflictDoNothing();
+  }
   await db
     .update(aiTagSuggestion)
     .set({ status: "accepted", decidedBy: userId, decidedAt: new Date() })

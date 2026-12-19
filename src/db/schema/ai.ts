@@ -44,22 +44,6 @@ export const aiTagSuggestion = pgTable(
   (t) => [unique("ai_tag_suggestion_unique").on(t.supporterId, t.kind, t.value)],
 );
 
-/** Etichetele confirmate ale unui susținător (scrise doar după acceptarea unei propuneri). */
-export const supporterTag = pgTable(
-  "supporter_tag",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    supporterId: uuid("supporter_id")
-      .notNull()
-      .references(() => supporter.id, { onDelete: "cascade" }),
-    kind: text("kind").notNull(),
-    value: text("value").notNull(),
-    source: text("source").notNull().default("ai"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [unique("supporter_tag_unique").on(t.supporterId, t.kind, t.value)],
-);
-
 /** Jobul zilnic AI: risc de pierdere + next best action pentru fiecare susținător. */
 export const aiDailyInsight = pgTable(
   "ai_daily_insight",

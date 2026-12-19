@@ -64,6 +64,8 @@ export default async function Page() {
               <Label htmlFor="gmailFrom">Adresa expeditoare Gmail</Label>
               <Input id="gmailFrom" name="gmailFrom" type="email" defaultValue={gmail.from ?? ""} placeholder="office@hospice.ro" />
             </div>
+            {/* link spre o rută API (redirect OAuth), nu o pagină */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/api/auth/gmail/start" className="inline-flex h-9 w-fit items-center rounded-md border border-input px-4 text-sm hover:bg-accent">
               Conectează contul Gmail prin OAuth
             </a>
