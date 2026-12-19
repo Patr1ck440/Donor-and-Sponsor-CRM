@@ -5,6 +5,7 @@
 import "dotenv/config";
 import { getBoss } from "@/lib/queue";
 import { syncBnrRates } from "@/lib/exchange-rates";
+import { registerAiJobs } from "@/modules/ai/jobs";
 import { allSubscribers } from "@/modules/subscribers";
 
 async function main() {
@@ -29,6 +30,9 @@ async function main() {
     const r = await syncBnrRates();
     console.log(`[worker] curs BNR ${r.day}: ${r.count} valute`);
   });
+
+  // Joburi AI în fundal (partea 3): risc de pierdere + next best action, zilnic.
+  await registerAiJobs(boss);
 
   console.log("[worker] pornit");
   const stop = async () => {
