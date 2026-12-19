@@ -131,7 +131,7 @@ export default async function Page({
                       </div>
                       <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
                         <div
-                          className="h-full rounded-full bg-primary"
+                          className="bar-grow h-full rounded-full bg-gradient-to-r from-primary to-[oklch(0.65_0.1_165)]"
                           style={{ width: `${p.amountPct}%` }}
                         />
                       </div>
@@ -152,7 +152,7 @@ export default async function Page({
                       </div>
                       <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
                         <div
-                          className="h-full rounded-full bg-amber-600"
+                          className="bar-grow h-full rounded-full bg-warm"
                           style={{ width: `${p.supportersPct}%` }}
                         />
                       </div>

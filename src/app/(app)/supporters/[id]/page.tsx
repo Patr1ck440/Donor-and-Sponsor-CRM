@@ -16,14 +16,8 @@ import { formatMoney } from "@/lib/currency";
 import { can } from "@/lib/permissions";
 import { requirePermission } from "@/lib/session";
 import { cn } from "@/lib/utils";
-import {
-  completeReminderAction,
-  snoozeReminderAction,
-} from "@/modules/crm/actions-reminders";
-import {
-  removeContactAction,
-  removeTagAction,
-} from "@/modules/crm/actions-supporters";
+import { completeReminderAction, snoozeReminderAction } from "@/modules/crm/actions-reminders";
+import { removeContactAction, removeTagAction } from "@/modules/crm/actions-supporters";
 import { addDaysIso, todayIso } from "@/modules/crm/dates";
 import { formatCrmDate } from "@/modules/crm/format";
 import {
@@ -31,6 +25,7 @@ import {
   getSupportersFilterOptions,
   getSupporterSummary,
 } from "@/modules/crm/queries";
+import { getSupporterRisk } from "@/modules/ai/daily-insights";
 import { ActivityForm } from "./activity-form";
 import { AnonymizeDialog } from "./anonymize-dialog";
 import { ContactForm } from "./contact-form";
@@ -41,21 +36,18 @@ import { EditSupporterDialog } from "../supporter-form-dialog";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function SupporterPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function SupporterPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requirePermission("supporters.view");
   const { id } = await params;
   if (!UUID_RE.test(id)) notFound();
 
   const t = await getTranslations("crm");
   const locale = (await getLocale()) === "en" ? "en" : "ro";
-  const [summary, users, options] = await Promise.all([
+  const [summary, users, options, risk] = await Promise.all([
     getSupporterSummary(id),
     getActiveUsers(),
     getSupportersFilterOptions(),
+    getSupporterRisk(id).catch(() => null),
   ]);
   if (!summary) notFound();
 
@@ -169,6 +161,40 @@ export default async function SupporterPage({
         </div>
       )}
 
+      {risk && !anonymized && risk.riskScore >= 30 && (
+        <div
+          className={cn(
+            "reveal mb-6 flex flex-col gap-2 rounded-xl border p-4 sm:flex-row sm:items-start sm:gap-4",
+            risk.riskScore >= 60
+              ? "border-destructive/30 bg-destructive/5"
+              : "border-warm/40 bg-warm/10",
+          )}
+          role="note"
+        >
+          <div className="flex shrink-0 items-center gap-2">
+            <span
+              className={cn(
+                "pulse-soft inline-block size-2.5 rounded-full",
+                risk.riskScore >= 60 ? "bg-destructive" : "bg-warm",
+              )}
+              aria-hidden
+            />
+            <span className="text-sm font-semibold">
+              {t(risk.riskScore >= 60 ? "supporters.risk.high" : "supporters.risk.medium", {
+                score: risk.riskScore,
+              })}
+            </span>
+          </div>
+          <div className="text-sm">
+            <p>{locale === "en" ? risk.reasonEn : risk.reasonRo}</p>
+            <p className="mt-1 text-muted-foreground">
+              <span className="font-medium text-foreground">{t("supporters.risk.next")}:</span>{" "}
+              {locale === "en" ? risk.nextActionEn : risk.nextActionRo}
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((st) => (
           <Card key={st.label}>
@@ -200,9 +226,7 @@ export default async function SupporterPage({
                 {s.city ?? t("supporters.none")}
               </div>
               <div>
-                <span className="text-muted-foreground">
-                  {t("supporters.detail.locale")}:{" "}
-                </span>
+                <span className="text-muted-foreground">{t("supporters.detail.locale")}: </span>
                 {s.locale === "en" ? t("supporters.form.localeEn") : t("supporters.form.localeRo")}
               </div>
               <div className="sm:col-span-2">
@@ -218,9 +242,7 @@ export default async function SupporterPage({
             </CardHeader>
             <CardContent>
               {summary.contacts.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {t("supporters.detail.noContacts")}
-                </p>
+                <p className="text-sm text-muted-foreground">{t("supporters.detail.noContacts")}</p>
               ) : (
                 <div className="flex flex-col gap-2">
                   {summary.contacts.map((c) => (
@@ -333,12 +355,8 @@ export default async function SupporterPage({
                           <TableCell className="tabular-nums">
                             {formatMoney(d.amountBase, d.baseCurrency, locale)}
                           </TableCell>
-                          <TableCell>
-                            {t(`methods.${d.method}` as "methods.transfer")}
-                          </TableCell>
-                          <TableCell>
-                            {t(`kinds.${d.kind}` as "kinds.one_time")}
-                          </TableCell>
+                          <TableCell>{t(`methods.${d.method}` as "methods.transfer")}</TableCell>
+                          <TableCell>{t(`kinds.${d.kind}` as "kinds.one_time")}</TableCell>
                           <TableCell>{d.project ?? t("supporters.none")}</TableCell>
                         </TableRow>
                       ))}
@@ -355,18 +373,14 @@ export default async function SupporterPage({
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               {summary.activities.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {t("supporters.detail.noActivity")}
-                </p>
+                <p className="text-sm text-muted-foreground">{t("supporters.detail.noActivity")}</p>
               ) : (
                 <ol className="flex flex-col gap-3 border-l pl-4">
                   {summary.activities.map((a) => (
                     <li key={a.id} className="relative">
                       <span className="absolute top-1.5 -left-[21px] size-2 rounded-full bg-primary" />
                       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                        <Badge className="font-normal">
-                          {t(`activityTypes.${a.type}`)}
-                        </Badge>
+                        <Badge className="font-normal">{t(`activityTypes.${a.type}`)}</Badge>
                         <span>{formatCrmDate(a.occurredAt, locale, true)}</span>
                       </div>
                       <div className="mt-1 text-sm font-medium">{a.summary}</div>
@@ -407,29 +421,20 @@ export default async function SupporterPage({
                   {summary.reminders.map((r) => {
                     const reasonKey = r.reason.startsWith("rules.")
                       ? (`today.${r.reason}` as
-                          | "today.rules.thank_you_48h"
-                          | "today.rules.no_contact_90d")
+                          "today.rules.thank_you_48h" | "today.rules.no_contact_90d")
                       : null;
                     const assignee = users.find((u) => u.id === r.assigneeId)?.name;
                     return (
                       <div key={r.id} className="rounded-md border p-3 text-sm">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium">
-                            {formatCrmDate(r.dueDate, locale)}
-                          </span>
-                          {r.rule && (
-                            <Badge className="font-normal">{t("today.auto")}</Badge>
-                          )}
+                          <span className="font-medium">{formatCrmDate(r.dueDate, locale)}</span>
+                          {r.rule && <Badge className="font-normal">{t("today.auto")}</Badge>}
                           {r.status === "snoozed" && (
-                            <Badge className="font-normal">
-                              {t(`reminderStatus.${r.status}`)}
-                            </Badge>
+                            <Badge className="font-normal">{t(`reminderStatus.${r.status}`)}</Badge>
                           )}
                         </div>
                         <div className="mt-1">
-                          {r.reason.startsWith("rules.") && reasonKey
-                            ? t(reasonKey)
-                            : r.reason}
+                          {r.reason.startsWith("rules.") && reasonKey ? t(reasonKey) : r.reason}
                         </div>
                         {assignee && (
                           <div className="mt-1 text-xs text-muted-foreground">

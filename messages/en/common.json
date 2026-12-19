@@ -9,8 +9,18 @@
     "settings": "Settings",
     "account": "My account"
   },
-  "actions": { "save": "Save", "cancel": "Cancel", "create": "Create", "logout": "Sign out" },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "create": "Create",
+    "logout": "Sign out"
+  },
   "language": "Language",
   "comingSoon": "Work in progress. See issue #{issue} on GitHub.",
-  "forbidden": "You don't have access to this page."
+  "forbidden": "You don't have access to this page.",
+  "tagline": "Hospice · donors and sponsors",
+  "theme": {
+    "light": "Light mode",
+    "dark": "Dark mode"
+  }
 }

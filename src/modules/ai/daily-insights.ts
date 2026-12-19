@@ -119,7 +119,7 @@ export function scoreSupporter(
   };
 }
 
-async function querySupporterStats() {
+async function querySupporterStats(supporterId?: string) {
   const res = await db.execute(sql`
     SELECT s.id, s.display_name, s.type::text AS type, s.locale, s.last_contact_at,
            c.name_ro, c.name_en,
@@ -131,6 +131,7 @@ async function querySupporterStats() {
     LEFT JOIN donation d ON d.supporter_id = s.id
     LEFT JOIN category c ON c.id = s.category_id
     WHERE s.anonymized_at IS NULL
+      ${supporterId ? sql`AND s.id = ${supporterId}` : sql``}
     GROUP BY s.id, s.display_name, s.type, s.locale, s.last_contact_at, c.name_ro, c.name_en
     HAVING count(d.id) > 0
   `);
@@ -285,4 +286,40 @@ export async function ensureTodayInsights(day = todayDay()) {
   if (existing > 0) return { day, count: existing, generated: false };
   const result = await generateDailyInsights(day);
   return { ...result, generated: true };
+}
+
+/**
+ * Riscul de pierdere pentru un singur susținător (fișa lui): explicația AI de azi dacă
+ * există, altfel scorul și motivul deterministe. null dacă nu are donații.
+ */
+export async function getSupporterRisk(supporterId: string, day = todayDay()) {
+  const [saved] = await db
+    .select()
+    .from(aiDailyInsight)
+    .where(sql`${aiDailyInsight.supporterId} = ${supporterId} AND ${aiDailyInsight.day} = ${day}`)
+    .limit(1);
+  if (saved) {
+    return {
+      riskScore: saved.riskScore,
+      reasonRo: saved.reasonRo,
+      reasonEn: saved.reasonEn,
+      nextActionRo: saved.nextActionRo,
+      nextActionEn: saved.nextActionEn,
+      fromAi: true,
+    };
+  }
+  const [rows, baseCurrency] = await Promise.all([
+    querySupporterStats(supporterId),
+    getBaseCurrency(),
+  ]);
+  if (!rows[0]) return null;
+  const c = scoreSupporter(rows[0], day, baseCurrency);
+  return {
+    riskScore: c.riskScore,
+    reasonRo: c.reasonRo,
+    reasonEn: c.reasonEn,
+    nextActionRo: c.nextActionRo,
+    nextActionEn: c.nextActionEn,
+    fromAi: false,
+  };
 }

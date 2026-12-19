@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
+import { FileDown } from "lucide-react";
 import { useBackgroundJob } from "@/hooks/use-background-job";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,18 @@ export function ReportBuilder({ years }: { years: number[] }) {
   const [year, setYear] = useState(now.getFullYear());
   const [period, setPeriod] = useState(now.getMonth() + 1);
   // Raportul se generează în fundal; când e gata apare un link spre el.
-  const job = useBackgroundJob<{ reportId: string }>("reports.board");
+  // „Generează PDF” = un singur click: când raportul e gata, PDF-ul se descarcă singur.
+  const wantPdf = useRef(false);
+  const job = useBackgroundJob<{ reportId: string }>("reports.board", {
+    onDone: (r) => {
+      if (wantPdf.current && r?.reportId) {
+        wantPdf.current = false;
+        // Descărcare de fișier dintr-o rută API, nu navigare între pagini.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign(`/api/reports/${r.reportId}/pdf`);
+      }
+    },
+  });
   const [state, formAction, starting] = useActionState<BoardReportState, FormData>(
     async (prev, fd) => {
       const r = await generateBoardReportAction(prev, fd);
@@ -100,9 +112,20 @@ export function ReportBuilder({ years }: { years: number[] }) {
                   ))}
             </select>
           </div>
-          <Button type="submit" disabled={pending}>
-            {pending ? t("generating") : t("generate")}
-          </Button>
+          <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
+            <Button type="submit" disabled={pending} onClick={() => (wantPdf.current = true)}>
+              <FileDown className="size-4" aria-hidden />
+              {pending ? t("generating") : t("generatePdf")}
+            </Button>
+            <Button
+              type="submit"
+              variant="outline"
+              disabled={pending}
+              onClick={() => (wantPdf.current = false)}
+            >
+              {t("generate")}
+            </Button>
+          </div>
           {job.running && (
             <p className="text-sm text-muted-foreground sm:col-span-2 lg:col-span-4" role="status">
               {t("runningInBackground")}
@@ -111,9 +134,19 @@ export function ReportBuilder({ years }: { years: number[] }) {
           {job.status === "done" && job.result && (
             <p className="text-sm sm:col-span-2 lg:col-span-4" role="status">
               {t("ready")}{" "}
-              <Link href={`/reports/${job.result.reportId}`} className="font-medium text-primary underline">
+              <Link
+                href={`/reports/${job.result.reportId}`}
+                className="font-medium text-primary underline"
+              >
                 {t("open")}
-              </Link>
+              </Link>{" "}
+              ·{" "}
+              <a
+                href={`/api/reports/${job.result.reportId}/pdf`}
+                className="font-medium text-primary underline"
+              >
+                {t("pdf")}
+              </a>
             </p>
           )}
           {(state.error || job.status === "failed") && (

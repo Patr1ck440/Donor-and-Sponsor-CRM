@@ -122,7 +122,7 @@
       "year": "An",
       "month": "Luna",
       "quarter": "Trimestrul",
-      "generate": "Generează raportul",
+      "generate": "Doar generează",
       "generating": "Se generează...",
       "error": "Raportul nu a putut fi generat.",
       "saved": "Rapoarte salvate",
@@ -131,7 +131,8 @@
       "pdf": "Export PDF",
       "generated": "Generat la {date}",
       "runningInBackground": "Raportul se generează în fundal. Poți merge pe alte pagini între timp.",
-      "ready": "Raportul e gata."
+      "ready": "Raportul e gata.",
+      "generatePdf": "Generează PDF pentru board"
     },
     "view": {
       "back": "Înapoi la rapoarte",

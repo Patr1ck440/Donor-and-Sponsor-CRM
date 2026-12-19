@@ -9,8 +9,18 @@
     "settings": "Setări",
     "account": "Contul meu"
   },
-  "actions": { "save": "Salvează", "cancel": "Anulează", "create": "Creează", "logout": "Ieșire" },
+  "actions": {
+    "save": "Salvează",
+    "cancel": "Anulează",
+    "create": "Creează",
+    "logout": "Ieșire"
+  },
   "language": "Limbă",
   "comingSoon": "În lucru. Vezi issue-ul #{issue} pe GitHub.",
-  "forbidden": "Nu ai drept de acces la această pagină."
+  "forbidden": "Nu ai drept de acces la această pagină.",
+  "tagline": "Hospice · donatori și sponsori",
+  "theme": {
+    "light": "Mod luminos",
+    "dark": "Mod întunecat"
+  }
 }

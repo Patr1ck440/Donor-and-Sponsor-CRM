@@ -96,7 +96,7 @@ export default async function CategoryDetailPage({
                 </span>
               </div>
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${progress.amountPct}%` }} />
+                <div className="bar-grow h-full rounded-full bg-gradient-to-r from-primary to-[oklch(0.65_0.1_165)]" style={{ width: `${progress.amountPct}%` }} />
               </div>
             </div>
             <div>
@@ -110,7 +110,7 @@ export default async function CategoryDetailPage({
                 </span>
               </div>
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-                <div className="h-full rounded-full bg-amber-600" style={{ width: `${progress.supportersPct}%` }} />
+                <div className="bar-grow h-full rounded-full bg-warm" style={{ width: `${progress.supportersPct}%` }} />
               </div>
             </div>
             <div className="grid gap-1 text-sm sm:grid-cols-2">

@@ -47,13 +47,23 @@ export function AppSidebar({ items }: { items: NavKey[] }) {
             key={key}
             href={href}
             className={cn(
-              "flex items-center gap-3 rounded-md px-3 py-2 text-sm",
+              "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-200",
               active
                 ? "bg-accent font-medium text-accent-foreground"
-                : "text-muted-foreground hover:bg-accent",
+                : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
             )}
           >
-            <Icon className="size-4" aria-hidden />
+            <span
+              aria-hidden
+              className={cn(
+                "absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary transition-all duration-300",
+                active ? "opacity-100" : "scale-y-0 opacity-0",
+              )}
+            />
+            <Icon
+              className="size-4 transition-transform duration-200 group-hover:scale-110"
+              aria-hidden
+            />
             {t(key)}
           </Link>
         );

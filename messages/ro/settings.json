@@ -121,5 +121,14 @@
     "messages_send": "Trimite mesaje",
     "messages_approve": "Aprobă mesaje",
     "settings_manage": "Administrează setările"
+  },
+  "demo": {
+    "title": "Date demo",
+    "hint": "Șterge toți susținătorii, donațiile, fluxurile și analizele AI și pune la loc datele demo (~140 de susținători). Utilizatorii și setările rămân. Folosește-l înainte de fiecare prezentare.",
+    "button": "Resetează datele demo",
+    "confirm": "Sigur? Apasă din nou ca să ștergi",
+    "cancel": "Anulează",
+    "running": "Se resetează în fundal...",
+    "done": "Gata: {supporters} susținători și {donations} donații demo."
   }
 }

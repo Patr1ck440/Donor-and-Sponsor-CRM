@@ -163,6 +163,11 @@
       "donationsHidden": "You do not have permission to view donations.",
       "exportDenied": "You do not have permission to export data.",
       "noOwner": "Unassigned"
+    },
+    "risk": {
+      "high": "High risk of lapsing ({score}/100)",
+      "medium": "Risk of lapsing ({score}/100)",
+      "next": "What to do today"
     }
   },
   "activityTypes": {

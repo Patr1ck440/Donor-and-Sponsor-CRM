@@ -121,5 +121,14 @@
     "messages_send": "Send messages",
     "messages_approve": "Approve messages",
     "settings_manage": "Manage settings"
+  },
+  "demo": {
+    "title": "Demo data",
+    "hint": "Deletes all supporters, donations, flows and AI insights and restores the demo data (~140 supporters). Users and settings stay. Use it before each presentation.",
+    "button": "Reset demo data",
+    "confirm": "Sure? Click again to delete",
+    "cancel": "Cancel",
+    "running": "Resetting in the background...",
+    "done": "Done: {supporters} supporters and {donations} demo donations."
   }
 }

@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { boardReport } from "@/db/schema";
 import { askAi, askAiWithTools, checkNoNewFacts } from "@/lib/ai";
+import { getCachedAnswer, saveCachedAnswer } from "./answer-cache";
 import { audit } from "@/lib/audit";
 import { formatMoney } from "@/lib/currency";
 import { getBaseCurrency } from "@/lib/exchange-rates";
@@ -57,6 +58,22 @@ function isToolPayload(value: unknown): value is ToolPayload {
  * determinist pe cuvinte-cheie, ca raportul să funcționeze mereu.
  */
 export async function answerQuestion(opts: {
+  question: string;
+  locale: Locale;
+  userId?: string | null;
+  /** true = ignoră cache-ul și recalculează (folosit de pre-încălzirea pentru demo). */
+  fresh?: boolean;
+}): Promise<AskReportResult> {
+  if (!opts.fresh) {
+    const cached = await getCachedAnswer(opts.question, opts.locale);
+    if (cached) return cached;
+  }
+  const result = await computeAnswer(opts);
+  await saveCachedAnswer(opts.question, opts.locale, result).catch(() => {});
+  return result;
+}
+
+async function computeAnswer(opts: {
   question: string;
   locale: Locale;
   userId?: string | null;

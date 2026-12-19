@@ -163,6 +163,11 @@
       "donationsHidden": "Nu ai dreptul să vezi donațiile.",
       "exportDenied": "Nu ai dreptul de a exporta date.",
       "noOwner": "Neatribuit"
+    },
+    "risk": {
+      "high": "Risc mare de pierdere ({score}/100)",
+      "medium": "Risc de pierdere ({score}/100)",
+      "next": "Ce poți face azi"
     }
   },
   "activityTypes": {

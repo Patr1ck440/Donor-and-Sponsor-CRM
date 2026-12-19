@@ -4,6 +4,8 @@ import { PageHeader } from "@/components/page-header";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { can } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
+import { demoResetEnabled } from "./demo-actions";
+import { DemoReset } from "./demo-reset";
 
 export default async function SettingsPage() {
   const user = await requireUser();
@@ -38,6 +40,11 @@ export default async function SettingsPage() {
           </Link>
         ))}
       </div>
+      {user.role === "admin" && (await demoResetEnabled()) && (
+        <div className="mt-8">
+          <DemoReset />
+        </div>
+      )}
     </>
   );
 }

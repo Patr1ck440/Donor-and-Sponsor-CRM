@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { consent, flow, flowStep, message, template } from "@/db/schema";
+import { consent, flow, flowStep, template } from "@/db/schema";
 import { audit } from "@/lib/audit";
 import { requirePermission } from "@/lib/session";
-import { approveQueuedMessage } from "@/modules/flows/engine";
+import { approveQueuedMessage, sendFlowTest } from "@/modules/flows/engine";
 
 const FLOW_PATH = "/flows";
 
@@ -179,4 +179,26 @@ export async function approveMessageAction(messageId: string) {
     entityId: messageId,
   });
   revalidatePath(FLOW_PATH);
+}
+
+export interface FlowTestState {
+  ok?: boolean;
+  recipient?: string;
+  error?: string;
+}
+
+/** „Trimite test”: primul mesaj al fluxului către un susținător ales (în Mailpit în modul test). */
+export async function sendFlowTestAction(_prev: FlowTestState, form: FormData): Promise<FlowTestState> {
+  const user = await requirePermission("flows.edit");
+  const flowId = String(form.get("flowId") ?? "");
+  const supporterId = String(form.get("supporterId") ?? "");
+  if (!flowId || !supporterId) return { error: "missing" };
+  try {
+    const r = await sendFlowTest(flowId, supporterId);
+    await audit({ userId: user.id, action: "flow.test", entity: "flow", entityId: flowId, changes: { supporterId } });
+    revalidatePath(FLOW_PATH);
+    return { ok: true, recipient: r.recipient };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "failed" };
+  }
 }

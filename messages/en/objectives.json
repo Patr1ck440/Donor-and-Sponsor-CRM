@@ -122,7 +122,7 @@
       "year": "Year",
       "month": "Month",
       "quarter": "Quarter",
-      "generate": "Generate report",
+      "generate": "Generate only",
       "generating": "Generating...",
       "error": "The report could not be generated.",
       "saved": "Saved reports",
@@ -131,7 +131,8 @@
       "pdf": "Export PDF",
       "generated": "Generated on {date}",
       "runningInBackground": "The report is being generated in the background. You can use other pages meanwhile.",
-      "ready": "The report is ready."
+      "ready": "The report is ready.",
+      "generatePdf": "Generate board PDF"
     },
     "view": {
       "back": "Back to reports",

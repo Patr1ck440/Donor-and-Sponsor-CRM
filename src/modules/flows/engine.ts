@@ -23,14 +23,14 @@ export type FlowContext = {
   kind?: "thank-you" | "impact" | "reactivation";
 };
 
-function render(text: string, values: Record<string, string>) {
+export function render(text: string, values: Record<string, string>) {
   return Object.entries(values).reduce(
     (result, [key, value]) => result.replaceAll(`{{${key}}}`, value),
     text,
   );
 }
 
-async function supporterContext(supporterId: string, donationId?: string) {
+export async function supporterContext(supporterId: string, donationId?: string) {
   const person = await db.query.supporter.findFirst({
     where: eq(supporter.id, supporterId),
   });
@@ -360,4 +360,47 @@ export async function approveQueuedMessage(messageId: string, userId: string) {
     .set({ status: "pending", approvedBy: userId, approvedAt: new Date() })
     .where(and(eq(message.id, messageId), eq(message.status, "pending_approval")));
   await sendQueuedMessage(messageId);
+}
+
+/**
+ * Trimite acum primul mesaj al unui flux către un susținător ales, ca test
+ * (în modul test ajunge în Mailpit). Nu pornește fluxul și nu ține cont de limite.
+ */
+export async function sendFlowTest(flowId: string, supporterId: string) {
+  const steps = await db
+    .select()
+    .from(flowStep)
+    .where(eq(flowStep.flowId, flowId))
+    .orderBy(flowStep.position);
+  const step = steps.find((s) => s.type === "email" || s.type === "whatsapp");
+  if (!step) throw new Error("Fluxul nu are încă un pas de email sau WhatsApp");
+  const ctx = await supporterContext(supporterId);
+  if (!ctx) throw new Error("Susținător inexistent");
+  let body = step.body ?? "";
+  let subject = step.subject ?? "";
+  if (step.templateId) {
+    const t = await db.query.template.findFirst({ where: eq(template.id, step.templateId) });
+    if (t) {
+      body = t.body;
+      subject = t.subject ?? subject;
+    }
+  }
+  const channel = step.type === "whatsapp" ? "whatsapp" : "email";
+  const recipient = channel === "email" ? ctx.person.email : ctx.person.phone;
+  if (!recipient) throw new Error("Susținătorul nu are email / telefon");
+  const [queued] = await db
+    .insert(message)
+    .values({
+      supporterId,
+      channel,
+      recipient,
+      subject: channel === "email" ? `[TEST] ${render(subject, ctx.values)}` : null,
+      body: render(body, ctx.values),
+      status: "pending",
+    })
+    .returning();
+  await sendQueuedMessage(queued.id);
+  const sent = await db.query.message.findFirst({ where: eq(message.id, queued.id) });
+  if (sent?.status === "failed") throw new Error(sent.error ?? "Trimiterea a eșuat");
+  return { recipient, subject: queued.subject, body: queued.body };
 }
